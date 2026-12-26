@@ -103,8 +103,8 @@ const val DISMISS_AMOUNT_EXIT_KEYGUARD_THRESHOLD = 0.3f
  * from a tap on the unlock icon, or from the bouncer. This is not relevant if the lockscreen is
  * swiped away via a touch gesture, or when it's flinging expanded/collapsed after a swipe.
  */
-const val LEGACY_UNLOCK_ANIMATION_DURATION_MS = 200L
-const val UNLOCK_ANIMATION_DURATION_MS = 300L
+const val LEGACY_UNLOCK_ANIMATION_DURATION_MS = 120L
+const val UNLOCK_ANIMATION_DURATION_MS = 150L
 
 /**
  * If there are two different wallpapers on home and lock screen, duration and delay of the lock
@@ -127,8 +127,8 @@ const val LAUNCHER_ICONS_ANIMATION_DURATION_MS = 633L
  * If there are two different wallpapers on home and lock screen, this is also the duration and
  * delay of the home wallpaper fade in.
  */
-const val LEGACY_CANNED_UNLOCK_START_DELAY = 100L
-const val CANNED_UNLOCK_START_DELAY = 25L
+const val LEGACY_CANNED_UNLOCK_START_DELAY = 0L
+const val CANNED_UNLOCK_START_DELAY = 0L
 
 /**
  * Duration for the alpha animation on the surface behind. This plays to fade in the surface during
@@ -140,8 +140,8 @@ const val SURFACE_BEHIND_SWIPE_FADE_DURATION_MS = 175L
  * Start delay for the surface behind animation, used so that the lockscreen can get out of the way
  * before the surface begins appearing.
  */
-const val LEGACY_UNLOCK_ANIMATION_SURFACE_BEHIND_START_DELAY_MS = 75L
-const val UNLOCK_ANIMATION_SURFACE_BEHIND_START_DELAY_MS = 67L
+const val LEGACY_UNLOCK_ANIMATION_SURFACE_BEHIND_START_DELAY_MS = 0L
+const val UNLOCK_ANIMATION_SURFACE_BEHIND_START_DELAY_MS = 0L
 
 /**
  * Initiates, controls, and ends the keyguard unlock animation.
