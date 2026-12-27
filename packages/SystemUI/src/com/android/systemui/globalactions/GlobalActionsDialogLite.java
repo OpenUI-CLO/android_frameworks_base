@@ -573,9 +573,12 @@ public class GlobalActionsDialogLite implements DialogInterface.OnDismissListene
         WindowManager.LayoutParams attrs = mDialog.getWindow().getAttributes();
         attrs.setTitle("ActionsDialog");
         attrs.layoutInDisplayCutoutMode = LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        attrs.setBlurBehindRadius(mContext.getResources().getDimensionPixelSize(
+                com.android.systemui.res.R.dimen.global_actions_blur_behind_radius));
         mDialog.getWindow().setAttributes(attrs);
         // Don't acquire soft keyboard focus, to avoid destroying state when capturing bugreports
-        mDialog.getWindow().addFlags(FLAG_ALT_FOCUSABLE_IM);
+        mDialog.getWindow().addFlags(
+                FLAG_ALT_FOCUSABLE_IM | WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
 
         DialogTransitionAnimator.Controller controller =
                 expandable != null ? expandable.dialogTransitionController(
