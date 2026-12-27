@@ -19,7 +19,6 @@ package com.android.systemui.keyguard.ui.viewmodel
 
 import android.content.Context
 import com.android.settingslib.Utils
-import com.android.systemui.biometrics.domain.interactor.UdfpsOverlayInteractor
 import com.android.systemui.common.ui.domain.interactor.ConfigurationInteractor
 import com.android.systemui.dagger.SysUISingleton
 import com.android.systemui.deviceentry.domain.interactor.DeviceEntryUdfpsInteractor
@@ -30,10 +29,8 @@ import com.android.systemui.res.R
 import com.android.systemui.shade.ShadeDisplayAware
 import javax.inject.Inject
 import kotlin.math.roundToInt
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -41,7 +38,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 
 /** Models the UI state for the device entry icon foreground view (displayed icon). */
-@OptIn(FlowPreview::class)
 @SysUISingleton
 class DeviceEntryForegroundViewModel
 @Inject
@@ -51,7 +47,6 @@ constructor(
     deviceEntryUdfpsInteractor: DeviceEntryUdfpsInteractor,
     transitionInteractor: KeyguardTransitionInteractor,
     deviceEntryIconViewModel: DeviceEntryIconViewModel,
-    udfpsOverlayInteractor: UdfpsOverlayInteractor,
 ) {
     private val isShowingAodOrDozing: Flow<Boolean> =
         combine(
@@ -65,7 +60,7 @@ constructor(
         return if (usingBackgroundProtection) {
             Utils.getColorAttrDefaultColor(context, android.R.attr.textColorPrimary)
         } else {
-            Utils.getColorAttrDefaultColor(context, R.attr.wallpaperTextColorAccent)
+            android.graphics.Color.WHITE
         }
     }
 
@@ -98,7 +93,10 @@ constructor(
     private val padding: Flow<Int> =
         deviceEntryUdfpsInteractor.isUdfpsSupported.flatMapLatest { udfpsSupported ->
             if (udfpsSupported) {
-                udfpsOverlayInteractor.iconPadding.debounce(udfpsPaddingDebounceDuration.toLong())
+                configurationInteractor.onAnyConfigurationChange
+                    .onStart { emit(Unit) }
+                    .map { context.resources.getDimensionPixelSize(R.dimen.udfps_icon_padding) }
+                    .distinctUntilChanged()
             } else {
                 configurationInteractor.scaleForResolution.map { scale ->
                     (context.resources.getDimensionPixelSize(R.dimen.lock_icon_padding) * scale)
@@ -120,9 +118,6 @@ constructor(
                 padding = padding,
             )
         }
-
-    private val udfpsPaddingDebounceDuration: Int
-        get() = context.resources.getInteger(R.integer.udfps_padding_debounce_duration)
 
     data class ForegroundIconViewModel(
         val type: DeviceEntryIconView.IconType,

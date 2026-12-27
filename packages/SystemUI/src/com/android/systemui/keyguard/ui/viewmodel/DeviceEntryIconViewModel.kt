@@ -149,7 +149,8 @@ constructor(
         }
     }
 
-    val useBackgroundProtection: StateFlow<Boolean> = isUdfpsSupported
+    val useBackgroundProtection: StateFlow<Boolean> =
+        flowOf(false).stateIn(scope = scope, started = SharingStarted.Eagerly, initialValue = false)
     val burnInOffsets: Flow<BurnInOffsets> =
         deviceEntryUdfpsInteractor.isUdfpsEnrolledAndEnabled
             .flatMapLatest { udfpsEnrolled ->

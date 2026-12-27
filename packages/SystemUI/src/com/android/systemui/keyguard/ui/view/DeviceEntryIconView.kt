@@ -139,13 +139,10 @@ constructor(
             context.getDrawable(R.drawable.ic_unlocked_aod)!!,
             R.id.unlocked_aod,
         )
-        // FINGERPRINT
-        LottieCompositionFactory.fromRawRes(mContext, R.raw.udfps_aod_fp).addListener { result ->
-            aodFpDrawable.setComposition(result)
-        }
+        // FINGERPRINT (use the same unified vector drawable on AoD as on lockscreen)
         animatedIconDrawable.addState(
             getIconState(IconType.FINGERPRINT, true),
-            aodFpDrawable,
+            context.getDrawable(R.drawable.ic_fingerprint)!!,
             R.id.udfps_aod_fp,
         )
 

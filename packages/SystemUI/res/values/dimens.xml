@@ -704,6 +704,8 @@
 
     <!-- Padding for the lock icon on the keyguard. In pixels - should not scale with display size. -->
     <dimen name="lock_icon_padding">48px</dimen>
+    <!-- Padding of the fingerprint icon that is drawn over an under-display sensor -->
+    <dimen name="udfps_icon_padding">3.6dp</dimen>
 
     <!-- The size of the gesture span needed to activate the "pull" notification expansion -->
     <dimen name="pull_span_min">25dp</dimen>
