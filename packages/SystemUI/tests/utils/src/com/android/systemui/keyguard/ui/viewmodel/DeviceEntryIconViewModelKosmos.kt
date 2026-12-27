@@ -16,6 +16,7 @@
 
 package com.android.systemui.keyguard.ui.viewmodel
 
+import com.android.keyguard.keyguardUpdateMonitor
 import com.android.systemui.accessibility.domain.interactor.accessibilityInteractor
 import com.android.systemui.deviceentry.domain.interactor.deviceEntryInteractor
 import com.android.systemui.deviceentry.domain.interactor.deviceEntrySourceInteractor
@@ -29,6 +30,7 @@ import com.android.systemui.kosmos.Kosmos.Fixture
 import com.android.systemui.kosmos.testScope
 import com.android.systemui.shade.domain.interactor.shadeInteractor
 import com.android.systemui.statusbar.phone.statusBarKeyguardViewManager
+import com.android.systemui.util.settings.fakeSettings
 
 val Kosmos.fakeDeviceEntryIconViewModelTransition by Fixture { FakeDeviceEntryIconTransition() }
 
@@ -49,6 +51,8 @@ val Kosmos.deviceEntryIconViewModel by Fixture {
         deviceEntryInteractor = deviceEntryInteractor,
         deviceEntrySourceInteractor = deviceEntrySourceInteractor,
         accessibilityInteractor = accessibilityInteractor,
+        secureSettings = fakeSettings,
+        keyguardUpdateMonitor = keyguardUpdateMonitor,
         scope = testScope.backgroundScope,
     )
 }

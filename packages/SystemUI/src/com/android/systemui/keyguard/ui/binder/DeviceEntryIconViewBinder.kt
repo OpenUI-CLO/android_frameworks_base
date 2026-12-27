@@ -126,6 +126,9 @@ object DeviceEntryIconViewBinder {
                     launch("$TAG#viewModel.deviceEntryViewAlpha") {
                         viewModel.deviceEntryViewAlpha.collect { alpha -> view.alpha = alpha }
                     }
+                    launch("$TAG#viewModel.aodIconAlphaMultiplier") {
+                        viewModel.aodIconAlphaMultiplier.collect { alpha -> fgIconView.alpha = alpha }
+                    }
                 }
             }
 

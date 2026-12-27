@@ -18,6 +18,10 @@ package com.android.systemui.keyguard.ui.viewmodel
 
 import android.animation.FloatEvaluator
 import android.animation.IntEvaluator
+import android.hardware.biometrics.BiometricSourceType
+import android.os.UserHandle
+import com.android.keyguard.KeyguardUpdateMonitor
+import com.android.keyguard.KeyguardUpdateMonitorCallback
 import com.android.keyguard.KeyguardViewController
 import com.android.systemui.accessibility.domain.interactor.AccessibilityInteractor
 import com.android.systemui.dagger.SysUISingleton
@@ -35,11 +39,14 @@ import com.android.systemui.scene.shared.flag.SceneContainerFlag
 import com.android.systemui.shade.domain.interactor.ShadeInteractor
 import com.android.systemui.shared.customization.data.SensorLocation
 import com.android.systemui.util.kotlin.sample
+import com.android.systemui.util.settings.SecureSettings
+import com.android.systemui.util.settings.SettingsProxyExt.observerFlow
 import dagger.Lazy
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -70,6 +77,8 @@ constructor(
     private val deviceEntryInteractor: DeviceEntryInteractor,
     private val deviceEntrySourceInteractor: DeviceEntrySourceInteractor,
     private val accessibilityInteractor: AccessibilityInteractor,
+    private val secureSettings: SecureSettings,
+    private val keyguardUpdateMonitor: KeyguardUpdateMonitor,
     @Application private val scope: CoroutineScope,
 ) {
     val isUdfpsSupported: StateFlow<Boolean> = deviceEntryUdfpsInteractor.isUdfpsSupported
@@ -126,6 +135,75 @@ constructor(
                 floatEvaluator.evaluate(dozeAmount, 0, burnInOffsets.progress),
             )
         }
+
+    private val aodIconMode: Flow<Int> =
+        secureSettings
+            .observerFlow(UserHandle.USER_CURRENT, SETTING_AOD_ICON_MODE)
+            .onStart { emit(Unit) }
+            .map {
+                secureSettings.getIntForUser(
+                    SETTING_AOD_ICON_MODE,
+                    AOD_ICON_MODE_ALWAYS,
+                    UserHandle.USER_CURRENT,
+                )
+            }
+            .distinctUntilChanged()
+
+    private val aodRetryPulse = MutableStateFlow(0L)
+
+    private val keyguardUpdateMonitorCallback =
+        object : KeyguardUpdateMonitorCallback() {
+            override fun onBiometricAuthFailed(biometricSourceType: BiometricSourceType) {
+                if (biometricSourceType == BiometricSourceType.FINGERPRINT) {
+                    aodRetryPulse.value = aodRetryPulse.value + 1L
+                }
+            }
+
+            override fun onBiometricHelp(
+                msgId: Int,
+                helpString: String?,
+                biometricSourceType: BiometricSourceType,
+            ) {
+                if (biometricSourceType == BiometricSourceType.FINGERPRINT
+                        && !helpString.isNullOrEmpty()) {
+                    aodRetryPulse.value = aodRetryPulse.value + 1L
+                }
+            }
+        }
+
+    init {
+        keyguardUpdateMonitor.registerCallback(keyguardUpdateMonitorCallback)
+    }
+
+    private val isEnteringOrInAod: Flow<Boolean> =
+        dozeAmount.map { it > 0.05f }.distinctUntilChanged()
+
+    // AOD fingerprint icon visibility: 0 = always, 1 = 3 s after locking, 2 = never.
+    // Applied only to the foreground icon drawable (not deviceEntryViewAlpha/isVisible) so
+    // the UDFPS touch area remains active even when the AoD icon is hidden.
+    // On a failed or too-fast scan in AoD, briefly show the icon for 3 s even in timed/never modes.
+    val aodIconAlphaMultiplier: Flow<Float> =
+        combine(aodIconMode, isEnteringOrInAod, aodRetryPulse) { mode, inAod, retryPulse ->
+                Triple(mode, inAod, retryPulse)
+            }
+            .flatMapLatest { (mode, inAod, retryPulse) ->
+                if (!inAod) {
+                    if (aodRetryPulse.value != 0L) {
+                        aodRetryPulse.value = 0L
+                    }
+                    flowOf(1f)
+                } else if (mode == AOD_ICON_MODE_ALWAYS) {
+                    flowOf(1f)
+                } else if (mode == AOD_ICON_MODE_NEVER && retryPulse == 0L) {
+                    flowOf(0f)
+                } else {
+                    flow {
+                        emit(1f)
+                        delay(AOD_ICON_TIMED_DURATION_MS)
+                        emit(0f)
+                    }
+                }
+            }
 
     val deviceEntryViewAlpha: Flow<Float> =
         combine(transitionAlpha, alphaMultiplierFromShadeExpansion) { alpha, alphaMultiplier ->
@@ -275,6 +353,10 @@ constructor(
 
     companion object {
         const val UNLOCKED_DELAY_MS = 50L
+        private const val SETTING_AOD_ICON_MODE = "openui_fod_icon_aod_mode"
+        private const val AOD_ICON_MODE_ALWAYS = 0
+        private const val AOD_ICON_MODE_NEVER = 2
+        private const val AOD_ICON_TIMED_DURATION_MS = 3000L
     }
 }
 

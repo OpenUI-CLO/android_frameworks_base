@@ -76,7 +76,9 @@ public class DozeScreenState implements DozeMachine.Part {
      */
     public static final int UDFPS_DISPLAY_STATE_DELAY = 1200;
     private static final int SCREEN_OFF_FOD_HINT_DELAY = 3000;
+    private static final int AOD_TIMED_FOD_ICON_DELAY = 3400;
     private static final String SETTING_FOD_SCREEN_OFF_HINT = "openui_fod_icon_screen_off_hint";
+    private static final String SETTING_FOD_AOD_ICON_MODE = "openui_fod_icon_aod_mode";
     private static final String ACTION_SHOW_AREA_HINT = "org.openui.fod.ACTION_SHOW_AREA_HINT";
     private static final String ACTION_HIDE_AREA_HINT = "org.openui.fod.ACTION_HIDE_AREA_HINT";
 
@@ -225,7 +227,15 @@ public class DozeScreenState implements DozeMachine.Part {
                         mPendingScreenState = screenState;
                     }
 
-                    mHandler.postDelayed(mApplyPendingScreenState, ENTER_DOZE_DELAY);
+                    int enterDelay = ENTER_DOZE_DELAY;
+                    if (Settings.Secure.getIntForUser(
+                            mContext.getContentResolver(),
+                            SETTING_FOD_AOD_ICON_MODE,
+                            0,
+                            mSelectedUserInteractor.getSelectedUserId()) == 1) {
+                        enterDelay = AOD_TIMED_FOD_ICON_DELAY;
+                    }
+                    mHandler.postDelayed(mApplyPendingScreenState, enterDelay);
                 } else if (shouldShowScreenOffFodHint) {
                     sendFodAreaHintBroadcast(ACTION_SHOW_AREA_HINT);
                     applyScreenState(Display.STATE_DOZE);
