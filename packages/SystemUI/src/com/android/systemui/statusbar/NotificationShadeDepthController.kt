@@ -288,7 +288,7 @@ constructor(
             }
         // Make blur be 0 if it is necessary to stop blur effect.
         if (scrimsVisible) {
-            if (!Flags.notificationShadeBlur()) {
+            if (!Flags.notificationShadeBlur() && !blurUtils.supportsBlursOnWindows()) {
                 blur = 0
             }
         }
@@ -317,7 +317,7 @@ constructor(
 
     private val shouldBlurBeOpaque: Boolean
         get() =
-            if (Flags.notificationShadeBlur()) false
+            if (Flags.notificationShadeBlur() || blurUtils.supportsBlursOnWindows()) false
             else scrimsVisible && !areBlursDisabledForAppLaunch
 
     /** Callback that updates the window blur value and is called only once per frame. */

@@ -88,7 +88,9 @@ public enum ScrimState {
             } else {
                 mAnimationDuration = ScrimController.ANIMATION_DURATION;
             }
-            if (Flags.notificationShadeBlur()) {
+            final boolean shadeBlur = Flags.notificationShadeBlur()
+                    || (mIsBlurSupported != null && mIsBlurSupported.get());
+            if (shadeBlur) {
                 mBehindTint = Color.TRANSPARENT;
                 mNotifTint = ShadeColors.notificationScrim(mScrimBehind.getResources(),
                         mIsBlurSupported.get());
@@ -116,7 +118,9 @@ public enum ScrimState {
     BOUNCER {
         @Override
         public void prepare(ScrimState previousState) {
-            if (Flags.bouncerUiRevamp()) {
+            final boolean blur = Flags.bouncerUiRevamp()
+                    || (mIsBlurSupported != null && mIsBlurSupported.get());
+            if (blur) {
                 mBehindAlpha = mDefaultScrimAlpha;
                 mNotifAlpha = 0f;
                 mBehindTint = mNotifTint = mSurfaceColor;
@@ -150,7 +154,9 @@ public enum ScrimState {
         @ExperimentalCoroutinesApi
         @Override
         public void prepare(ScrimState previousState) {
-            if (Flags.bouncerUiRevamp()) {
+            final boolean blur = Flags.bouncerUiRevamp()
+                    || (mIsBlurSupported != null && mIsBlurSupported.get());
+            if (blur) {
                 // Add unlocked here because scrim state is unlocked when there is an app on top of
                 // the lockscreen and shade is pulled over it.
                 if (previousState == SHADE_LOCKED || previousState == UNLOCKED) {
@@ -188,7 +194,9 @@ public enum ScrimState {
 
         @Override
         public void prepare(ScrimState previousState) {
-            if (Flags.notificationShadeBlur()) {
+            final boolean shadeBlur = Flags.notificationShadeBlur()
+                    || (mIsBlurSupported != null && mIsBlurSupported.get());
+            if (shadeBlur) {
                 mBehindTint = ShadeColors.shadePanel(mScrimBehind.getResources(),
                         mIsBlurSupported.get());
                 mBehindAlpha = Color.alpha(mBehindTint) / 255.0f;
@@ -293,7 +301,8 @@ public enum ScrimState {
         @Override
         public void prepare(ScrimState previousState) {
             // State that UI will sync to.
-            mBehindAlpha = mClipQsScrim ? 1 : 0;
+            final boolean blur = mIsBlurSupported != null && mIsBlurSupported.get();
+            mBehindAlpha = (mClipQsScrim && !blur) ? 1 : 0;
             mNotifAlpha = 0;
             mFrontAlpha = 0;
             mAnimationDuration = mKeyguardFadingAway
@@ -321,7 +330,7 @@ public enum ScrimState {
                 mFrontTint = mBackgroundColor;
                 mBehindTint = mBackgroundColor;
                 mBlankScreen = true;
-            } else if (Flags.notificationShadeBlur()) {
+            } else if (Flags.notificationShadeBlur() || blur) {
                 mBehindTint = ShadeColors.shadePanel(mScrimBehind.getResources(),
                         mIsBlurSupported.get());
                 mBehindAlpha = Color.alpha(mBehindTint) / 255.0f;
@@ -332,7 +341,7 @@ public enum ScrimState {
                 return;
             }
 
-            if (mClipQsScrim) {
+            if (mClipQsScrim && !blur) {
                 updateScrimColor(mScrimBehind, 1f /* alpha */, mBackgroundColor);
             }
         }

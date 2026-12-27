@@ -16,6 +16,7 @@
 
 package com.android.systemui.shade.ui
 
+import android.content.res.Configuration
 import android.content.res.Resources
 import android.graphics.Color
 import com.android.internal.graphics.ColorUtils
@@ -41,13 +42,27 @@ object ShadeColors {
     }
 
     @JvmStatic
+    private fun Resources.isNightMode(): Boolean {
+        return (configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+    }
+
+    @JvmStatic
     private fun Resources.shadePanelStandard(): Int {
-        val layerAbove = ColorUtils.setAlphaComponent(
-            getColor(R.color.shade_panel_base, null),
-            (0.4f * 255).toInt()
-        )
-        val layerBelow = ColorUtils.setAlphaComponent(Color.WHITE, (0.1f * 255).toInt())
-        return ColorUtils.compositeColors(layerAbove, layerBelow)
+        return if (isNightMode()) {
+            ColorUtils.setAlphaComponent(
+                getColor(R.color.shade_panel_base, null),
+                (0.48f * 255).toInt(),
+            )
+        } else {
+            // A white layer below keeps the panel light over a dark app
+            val layerAbove = ColorUtils.setAlphaComponent(
+                getColor(R.color.shade_panel_base, null),
+                (0.28f * 255).toInt(),
+            )
+            val layerBelow = ColorUtils.setAlphaComponent(Color.WHITE, (0.24f * 255).toInt())
+            ColorUtils.compositeColors(layerAbove, layerBelow)
+        }
     }
 
     @JvmStatic
@@ -57,9 +72,10 @@ object ShadeColors {
 
     @JvmStatic
     private fun Resources.notificationScrimStandard(): Int {
+        val alpha = if (isNightMode()) 0.44f else 0.46f
         return ColorUtils.setAlphaComponent(
             getColor(R.color.notification_scrim_base, null),
-            (0.5f * 255).toInt(),
+            (alpha * 255).toInt(),
         )
     }
 

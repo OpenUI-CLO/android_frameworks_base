@@ -171,24 +171,12 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
     private float mBouncerHiddenFraction = KeyguardBouncerConstants.EXPANSION_HIDDEN;
     private boolean mIsBlurSupported = false;
 
-    private float getDefaultScrimAlpha(boolean ignoreCurrentState) {
-        if (Flags.bouncerUiRevamp() && mIsBlurSupported) {
-            // Hack to not make the shade transparent when shade blur is not enabled.
-            if (!Flags.notificationShadeBlur() && !ignoreCurrentState) {
-                // When we expand directly to full quick settings, shade state is KEYGUARD
-                if (mState == ScrimState.SHADE_LOCKED || (mState == ScrimState.KEYGUARD
-                        && mQsExpansion == 1)) {
-                    return BUSY_SCRIM_ALPHA;
-                }
-            }
+    private float getDefaultScrimAlpha() {
+        if (mIsBlurSupported) {
             return TRANSPARENT_BOUNCER_SCRIM_ALPHA;
         } else {
             return BUSY_SCRIM_ALPHA;
         }
-    }
-
-    private float getDefaultScrimAlpha() {
-        return getDefaultScrimAlpha(false);
     }
 
     @IntDef(prefix = {"VISIBILITY_"}, value = {
@@ -253,7 +241,7 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
     // Combined scrim behind keyguard alpha of default scrim + additional scrim
     private float mScrimBehindAlphaKeyguard = KEYGUARD_SCRIM_ALPHA;
 
-    static final float TRANSPARENT_BOUNCER_SCRIM_ALPHA = 0.54f;
+    static final float TRANSPARENT_BOUNCER_SCRIM_ALPHA = 0.62f;
 
     private float mRawPanelExpansionFraction;
     private float mPanelScrimMinFraction;
@@ -431,6 +419,10 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
         mScrimBehind.setScrimName(getScrimName(mScrimBehind));
         mScrimInFront.setScrimName(getScrimName(mScrimInFront));
 
+        mIsBlurSupported = isBlurCurrentlySupported();
+        if (mIsBlurSupported) {
+            mClipsQsScrim = false;
+        }
         behindScrim.enableBottomEdgeConcave(mClipsQsScrim);
         mNotificationsScrim.enableRoundedCorners(true);
 
@@ -516,16 +508,14 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
                         Edge.Companion.create(GLANCEABLE_HUB, LOCKSCREEN)),
                 mGlanceableHubConsumer, mMainDispatcher);
 
-        if (Flags.bouncerUiRevamp() || Flags.notificationShadeBlur()) {
-            collectFlow(behindScrim,
-                    mWindowRootViewBlurInteractor.get().isBlurCurrentlySupported(),
-                    this::handleBlurSupportedChanged);
-        }
+        collectFlow(behindScrim,
+                mWindowRootViewBlurInteractor.get().isBlurCurrentlySupported(),
+                this::handleBlurSupportedChanged);
     }
 
     private void updateDefaultScrimAlphas() {
         for (ScrimState state : ScrimState.values()) {
-            state.setDefaultScrimAlpha(getDefaultScrimAlpha(true));
+            state.setDefaultScrimAlpha(getDefaultScrimAlpha());
         }
         applyAndDispatchState();
     }
@@ -538,18 +528,17 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
 
     private void handleBlurSupportedChanged(boolean isBlurSupported) {
         this.mIsBlurSupported = isBlurSupported;
-        if (Flags.bouncerUiRevamp()) {
-            updateDefaultScrimAlphas();
-            if (isBlurSupported) {
-                ScrimState.BOUNCER_SCRIMMED.setNotifBlurRadius(mBlurConfig.getMaxBlurRadiusPx());
-            } else {
-                ScrimState.BOUNCER_SCRIMMED.setNotifBlurRadius(0f);
-            }
+        if (isBlurSupported) {
+            setClipsQsScrim(false);
         }
-        if (Flags.notificationShadeBlur()) {
-            mState.prepare(mState);
-            applyAndDispatchState();
+        updateDefaultScrimAlphas();
+        if (isBlurSupported) {
+            ScrimState.BOUNCER_SCRIMMED.setNotifBlurRadius(mBlurConfig.getMaxBlurRadiusPx());
+        } else {
+            ScrimState.BOUNCER_SCRIMMED.setNotifBlurRadius(0f);
         }
+        mState.prepare(mState);
+        applyAndDispatchState();
     }
 
     // TODO(b/270984686) recompute scrim height accurately, based on shade contents.
@@ -941,10 +930,16 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
      * bounds instead.
      */
     public void setClipsQsScrim(boolean clipScrim) {
-        if (Flags.notificationShadeBlur() || Flags.bouncerUiRevamp()) {
+        if (mIsBlurSupported || Flags.notificationShadeBlur() || Flags.bouncerUiRevamp()) {
             // Never clip scrims when blur is enabled, colors of UI elements are supposed to "add"
             // up across the scrims.
             mClipsQsScrim = false;
+            for (ScrimState state : ScrimState.values()) {
+                state.setClipQsScrim(false);
+            }
+            if (mScrimBehind != null) {
+                mScrimBehind.enableBottomEdgeConcave(false);
+            }
             return;
         }
         if (clipScrim == mClipsQsScrim) {
@@ -1036,7 +1031,7 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
                     mBehindAlpha = 1;
                     mNotificationsAlpha = behindFraction * getDefaultScrimAlpha();
                 } else {
-                    if (Flags.notificationShadeBlur()) {
+                    if (Flags.notificationShadeBlur() || mIsBlurSupported) {
                         // TODO (b/390730594): match any spec for controlling alpha based on shade
                         //  expansion fraction.
                         mBehindAlpha = mState.getBehindAlpha() * mPanelExpansionFraction;
@@ -1098,7 +1093,7 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
                             .saturate(mTransitionToLockScreenFullShadeNotificationsProgress);
                 } else if (mState == ScrimState.SHADE_LOCKED) {
                     // going from KEYGUARD to SHADE_LOCKED state
-                    if (Flags.notificationShadeBlur()) {
+                    if (Flags.notificationShadeBlur() || mIsBlurSupported) {
                         mNotificationsAlpha = mState.getNotifAlpha() * getInterpolatedFraction();
                     } else {
                         mNotificationsAlpha = getInterpolatedFraction();
