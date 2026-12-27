@@ -21,6 +21,7 @@
         <item name="expandedTitleMarginStart">@dimen/settingslib_expressive_space_small4</item>
         <item name="expandedTitleMarginEnd">@dimen/settingslib_expressive_space_small4</item>
         <item name="expandedTitleMarginBottom">@dimen/settingslib_expressive_space_medium1</item>
+        <item name="expandedTitleGravity">center_horizontal|bottom</item>
         <item name="maxLines">3</item>
         <item name="scrimVisibleHeightTrigger">@dimen/settingslib_scrim_visible_height_trigger</item>
         <item name="contentScrim">@color/settingslib_materialColorSurfaceVariant</item>

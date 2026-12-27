@@ -30,6 +30,7 @@
         <item name="expandedTitleMarginStart">@dimen/expanded_title_margin_start</item>
         <item name="expandedTitleMarginEnd">@dimen/expanded_title_margin_end</item>
         <item name="expandedTitleMarginBottom">@dimen/expanded_title_margin_bottom</item>
+        <item name="expandedTitleGravity">center_horizontal|bottom</item>
         <item name="maxLines">3</item>
         <item name="scrimVisibleHeightTrigger">@dimen/settingslib_scrim_visible_height_trigger</item>
         <item name="contentScrim">@color/settingslib_colorSurfaceHeader</item>
