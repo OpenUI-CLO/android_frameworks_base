@@ -291,6 +291,7 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
     private Callback mCallback;
     private boolean mScreenOn;
     private boolean mTransparentScrimBackground;
+    private boolean mSilentUdfpsPulse;
 
     // Scrim blanking callbacks
     private Runnable mPendingFrameCallback;
@@ -624,6 +625,13 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
         }
 
         final ScrimState oldState = mState;
+        if (state == ScrimState.KEYGUARD || state == ScrimState.UNLOCKED
+                || state == ScrimState.BOUNCER) {
+            mSilentUdfpsPulse = false;
+            for (ScrimState s : ScrimState.values()) {
+                s.setSilentUdfpsPulse(false);
+            }
+        }
         mState = state;
         TrackTracer.instantForGroup("scrim", "state", mState.ordinal());
 
@@ -1221,7 +1229,30 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
             return true;
         }
 
-        return mState == ScrimState.PULSING;
+        return mState == ScrimState.PULSING
+                && !(mSilentUdfpsPulse && !mDozeParameters.getAlwaysOn());
+    }
+
+    public boolean isSilentUdfpsPulse() {
+        return mSilentUdfpsPulse && !mDozeParameters.getAlwaysOn();
+    }
+
+    public void setSilentUdfpsPulse(boolean active) {
+        if (mSilentUdfpsPulse == active) {
+            return;
+        }
+        mSilentUdfpsPulse = active;
+        for (ScrimState state : ScrimState.values()) {
+            state.setSilentUdfpsPulse(active);
+        }
+        if (mState == ScrimState.PULSING) {
+            mState.prepare(mState);
+            float newFrontAlpha = mState.getFrontAlpha();
+            if (mInFrontAlpha != newFrontAlpha) {
+                mInFrontAlpha = newFrontAlpha;
+                updateScrims();
+            }
+        }
     }
 
     /**

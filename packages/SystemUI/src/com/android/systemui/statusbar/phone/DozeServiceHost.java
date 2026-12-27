@@ -20,11 +20,14 @@ import static com.android.systemui.keyguard.WakefulnessLifecycle.WAKEFULNESS_AWA
 import static com.android.systemui.keyguard.WakefulnessLifecycle.WAKEFULNESS_WAKING;
 
 import android.annotation.NonNull;
+import android.content.Intent;
 import android.graphics.Point;
+import android.hardware.biometrics.BiometricSourceType;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.os.SystemProperties;
+import android.os.UserHandle;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
@@ -35,6 +38,7 @@ import androidx.annotation.Nullable;
 import com.android.app.tracing.TraceUtils;
 import com.android.internal.annotations.VisibleForTesting;
 import com.android.keyguard.KeyguardUpdateMonitor;
+import com.android.keyguard.KeyguardUpdateMonitorCallback;
 import com.android.systemui.assist.AssistManager;
 import com.android.systemui.biometrics.AuthController;
 import com.android.systemui.dagger.SysUISingleton;
@@ -110,6 +114,41 @@ public final class DozeServiceHost implements DozeHost {
     private boolean mAlwaysOnSuppressed;
     private boolean mPulsePending;
     private final DozeInteractor mDozeInteractor;
+    private final KeyguardUpdateMonitorCallback mKeyguardUpdateMonitorCallback =
+            new KeyguardUpdateMonitorCallback() {
+                @Override
+                public void onBiometricAuthFailed(BiometricSourceType biometricSourceType) {
+                    if (biometricSourceType == BiometricSourceType.FINGERPRINT
+                            && mPulsing
+                            && mScrimController.isSilentUdfpsPulse()
+                            && mNotificationShadeWindowViewController != null) {
+                        sendScreenOffFodHint(null);
+                    }
+                }
+
+                @Override
+                public void onBiometricHelp(int msgId, String helpString,
+                        BiometricSourceType biometricSourceType) {
+                    if (biometricSourceType == BiometricSourceType.FINGERPRINT
+                            && mPulsing
+                            && mScrimController.isSilentUdfpsPulse()
+                            && helpString != null
+                            && !helpString.isEmpty()
+                            && mNotificationShadeWindowViewController != null) {
+                        sendScreenOffFodHint(helpString);
+                    }
+                }
+
+                private void sendScreenOffFodHint(@Nullable String message) {
+                    Intent intent = new Intent("org.openui.fod.ACTION_AUTH_FAILED");
+                    intent.setPackage("org.openui.fod");
+                    if (message != null) {
+                        intent.putExtra("message", message);
+                    }
+                    mNotificationShadeWindowViewController.getView().getContext()
+                            .sendBroadcastAsUser(intent, UserHandle.CURRENT);
+                }
+            };
 
     @Inject
     public DozeServiceHost(DozeLog dozeLog, PowerManager powerManager,
@@ -147,6 +186,9 @@ public final class DozeServiceHost implements DozeHost {
         mShadeLockscreenInteractor = shadeLockscreenInteractor;
         mHeadsUpManager.addListener(mOnHeadsUpChangedListener);
         mDozeInteractor = dozeInteractor;
+        if (mKeyguardUpdateMonitor != null) {
+            mKeyguardUpdateMonitor.registerCallback(mKeyguardUpdateMonitorCallback);
+        }
     }
 
     // TODO: we should try to not pass status bar in here if we can avoid it.
@@ -277,6 +319,9 @@ public final class DozeServiceHost implements DozeHost {
         if (reason == DozeLog.PULSE_REASON_SENSOR_WAKE_REACH) {
             mScrimController.setWakeLockScreenSensorActive(true);
         }
+        if (reason == DozeLog.REASON_SENSOR_UDFPS_LONG_PRESS) {
+            mScrimController.setSilentUdfpsPulse(true);
+        }
 
         boolean passiveAuthInterrupt = reason == DozeLog.PULSE_REASON_SENSOR_WAKE_REACH
                         && mWakeLockScreenPerformsAuth;
@@ -298,6 +343,10 @@ public final class DozeServiceHost implements DozeHost {
                 callback.onPulseFinished(); // requestState(DozeMachine.State.DOZE_PULSE_DONE)
                 mCentralSurfaces.updateNotificationPanelTouchState();
                 mScrimController.setWakeLockScreenSensorActive(false);
+                if (mBiometricUnlockControllerLazy.get().getMode()
+                        != BiometricUnlockController.MODE_WAKE_AND_UNLOCK) {
+                    mScrimController.setSilentUdfpsPulse(false);
+                }
                 setPulsing(false);
             }
 
@@ -321,6 +370,10 @@ public final class DozeServiceHost implements DozeHost {
 
     @Override
     public void stopDozing() {
+        if (mBiometricUnlockControllerLazy.get().getMode()
+                != BiometricUnlockController.MODE_WAKE_AND_UNLOCK) {
+            mScrimController.setSilentUdfpsPulse(false);
+        }
         if (mDozingRequested) {
             mDozingRequested = false;
             updateDozing();

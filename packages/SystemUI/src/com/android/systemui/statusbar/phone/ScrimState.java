@@ -276,7 +276,8 @@ public enum ScrimState {
     PULSING {
         @Override
         public void prepare(ScrimState previousState) {
-            mFrontAlpha = mAodFrontScrimAlpha;
+            mFrontAlpha = (mSilentUdfpsPulse && !mDozeParameters.getAlwaysOn())
+                    ? 1f : mAodFrontScrimAlpha;
             mBehindTint = mBackgroundColor;
             mFrontTint = mBackgroundColor;
             mBlankScreen = mDisplayRequiresBlanking;
@@ -422,6 +423,7 @@ public enum ScrimState {
     boolean mLaunchingAffordanceWithPreview;
     boolean mOccludeAnimationPlaying;
     boolean mWakeLockScreenSensorActive;
+    boolean mSilentUdfpsPulse;
     boolean mKeyguardFadingAway;
     long mKeyguardFadingAwayDuration;
     boolean mClipQsScrim;
@@ -537,6 +539,10 @@ public enum ScrimState {
 
     public void setWakeLockScreenSensorActive(boolean active) {
         mWakeLockScreenSensorActive = active;
+    }
+
+    public void setSilentUdfpsPulse(boolean active) {
+        mSilentUdfpsPulse = active;
     }
 
     public void setKeyguardFadingAway(boolean fadingAway, long duration) {
