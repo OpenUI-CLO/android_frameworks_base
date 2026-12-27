@@ -621,6 +621,16 @@ constructor(
         header.setPadding(padding, header.paddingTop, padding, header.paddingBottom)
         updateQQSPaddings()
         qsBatteryModeController.updateResources()
+        if (::iconManager.isInitialized) {
+            val fgColor =
+                Utils.getColorAttrDefaultColor(header.context, android.R.attr.textColorPrimary)
+            val bgColor =
+                Utils.getColorAttrDefaultColor(
+                    header.context,
+                    android.R.attr.textColorPrimaryInverse,
+                )
+            iconManager.setTint(fgColor, bgColor)
+        }
     }
 
     private fun updateQQSPaddings() {

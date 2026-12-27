@@ -120,6 +120,12 @@
 
     <!-- Dark theme base colors for notification shade/scrim, the alpha component is adjusted
      programmatically to match the spec -->
+    <color name="shade_header_text_color">#FFFFFFFF</color>
+    <color name="openui_qs_tile_inactive">#A6222630</color>
+    <color name="openui_qs_on_tile_inactive">#FFF0F2F8</color>
+    <color name="openui_qs_on_tile_inactive_variant">#B8C4C8D4</color>
+    <color name="openui_qs_tile_disabled">#661A1D26</color>
+    <color name="openui_qs_under_surface">#80181B24</color>
     <color name="shade_panel_base">@android:color/system_accent1_800</color>
     <color name="notification_scrim_base">@android:color/system_accent1_800</color>
 

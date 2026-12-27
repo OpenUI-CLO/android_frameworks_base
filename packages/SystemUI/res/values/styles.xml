@@ -515,7 +515,7 @@
         <item name="containerStyle">@style/AuthNonBioCredentialPinPasswordContainerStyle</item>
     </style>
 
-    <style name="Theme.SystemUI.QuickSettings" parent="@*android:style/Theme.DeviceDefault">
+    <style name="Theme.SystemUI.QuickSettings" parent="@*android:style/Theme.DeviceDefault.DayNight">
         <item name="isQsTheme">true</item>
         <item name="lightIconTheme">@style/QSIconTheme</item>
         <item name="darkIconTheme">@style/QSIconTheme</item>
@@ -535,11 +535,11 @@
         <item name="shadeActive">@androidprv:color/customColorShadeActive</item>
         <item name="onShadeActive">@androidprv:color/customColorOnShadeActive</item>
         <item name="onShadeActiveVariant">@androidprv:color/customColorOnShadeActiveVariant</item>
-        <item name="shadeInactive">@androidprv:color/customColorShadeInactive</item>
-        <item name="onShadeInactive">@androidprv:color/customColorOnShadeInactive</item>
-        <item name="onShadeInactiveVariant">@androidprv:color/customColorOnShadeInactiveVariant</item>
-        <item name="shadeDisabled">@androidprv:color/customColorShadeDisabled</item>
-        <item name="underSurface">@androidprv:color/customColorUnderSurface</item>
+        <item name="shadeInactive">@color/openui_qs_tile_inactive</item>
+        <item name="onShadeInactive">@color/openui_qs_on_tile_inactive</item>
+        <item name="onShadeInactiveVariant">@color/openui_qs_on_tile_inactive_variant</item>
+        <item name="shadeDisabled">@color/openui_qs_tile_disabled</item>
+        <item name="underSurface">@color/openui_qs_under_surface</item>
         <item name="android:itemTextAppearance">@style/Control.MenuItem</item>
     </style>
 
@@ -683,7 +683,8 @@
         <item name="singleToneColor">@color/dark_mode_qs_icon_color_single_tone</item>
     </style>
 
-    <style name="Theme.SystemUI.QuickSettings.Header">
+    <style name="Theme.SystemUI.QuickSettings.Header" parent="Theme.SystemUI.QuickSettings">
+        <item name="android:textColorPrimary">@color/shade_header_text_color</item>
         <item name="lightIconTheme">@style/DualToneLightTheme</item>
         <item name="darkIconTheme">@style/QSHeaderDarkTheme</item>
     </style>
