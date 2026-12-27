@@ -104,9 +104,9 @@ public class DozeScreenStateTest extends SysuiTestCase {
         mServiceFake = new DozeServiceFake();
         mHandlerFake = new FakeHandler(Looper.getMainLooper());
         mWakeLock = new WakeLockFake();
-        mScreen = new DozeScreenState(mServiceFake, mHandlerFake, mDozeHost, mDozeParameters,
-                mWakeLock, mAuthController, mUdfpsControllerProvider, mDozeLog,
-                mDozeScreenBrightness, mDozeInteractor, mSelectedUserInteractor);
+        mScreen = new DozeScreenState(mContext, mServiceFake, mHandlerFake, mDozeHost,
+                mDozeParameters, mWakeLock, mAuthController, mUdfpsControllerProvider,
+                mDozeLog, mDozeScreenBrightness, mDozeInteractor, mSelectedUserInteractor);
     }
 
     @Test

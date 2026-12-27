@@ -24,8 +24,12 @@ import static com.android.systemui.doze.DozeMachine.State.DOZE_AOD_PAUSED;
 import static com.android.systemui.doze.DozeMachine.State.DOZE_AOD_PAUSING;
 import static com.android.systemui.doze.DozeMachine.State.DOZE_PULSE_DONE;
 
+import android.content.Context;
+import android.content.Intent;
 import android.hardware.biometrics.BiometricAuthenticator;
 import android.os.Handler;
+import android.os.UserHandle;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.Display;
 
@@ -71,7 +75,12 @@ public class DozeScreenState implements DozeMachine.Part {
      * the display state transitions from ON => DOZE.
      */
     public static final int UDFPS_DISPLAY_STATE_DELAY = 1200;
+    private static final int SCREEN_OFF_FOD_HINT_DELAY = 3000;
+    private static final String SETTING_FOD_SCREEN_OFF_HINT = "openui_fod_icon_screen_off_hint";
+    private static final String ACTION_SHOW_AREA_HINT = "org.openui.fod.ACTION_SHOW_AREA_HINT";
+    private static final String ACTION_HIDE_AREA_HINT = "org.openui.fod.ACTION_HIDE_AREA_HINT";
 
+    private final Context mContext;
     private final DozeMachine.Service mDozeService;
     private final Handler mHandler;
     private final Runnable mApplyPendingScreenState = this::applyPendingScreenState;
@@ -90,6 +99,7 @@ public class DozeScreenState implements DozeMachine.Part {
 
     @Inject
     public DozeScreenState(
+            Context context,
             @WrappedService DozeMachine.Service service,
             @Main Handler handler,
             DozeHost host,
@@ -101,6 +111,7 @@ public class DozeScreenState implements DozeMachine.Part {
             DozeScreenBrightness dozeScreenBrightness,
             DozeInteractor dozeInteractor,
             SelectedUserInteractor selectedUserInteractor) {
+        mContext = context;
         mDozeService = service;
         mHandler = handler;
         mParameters = parameters;
@@ -141,10 +152,18 @@ public class DozeScreenState implements DozeMachine.Part {
             // Make sure not to apply the screen state after DozeService was destroyed.
             mPendingScreenState = Display.STATE_UNKNOWN;
             mHandler.removeCallbacks(mApplyPendingScreenState);
+            sendFodAreaHintBroadcast(ACTION_HIDE_AREA_HINT);
 
             applyScreenState(screenState);
             mWakeLock.setAcquired(false);
             return;
+        }
+        if (newState == DozeMachine.State.DOZE_PULSING
+                || newState == DozeMachine.State.DOZE_PULSING_BRIGHT) {
+            // Cancel any pending screen-off hint delay so pulsing turns the panel ON immediately.
+            mPendingScreenState = Display.STATE_UNKNOWN;
+            mHandler.removeCallbacks(mApplyPendingScreenState);
+            sendFodAreaHintBroadcast(ACTION_HIDE_AREA_HINT);
         }
 
         if (screenState == Display.STATE_UNKNOWN) {
@@ -174,6 +193,19 @@ public class DozeScreenState implements DozeMachine.Part {
             boolean shouldDelayTransitionForUDFPS = newState == DOZE_AOD
                     && mUdfpsController != null && mUdfpsController.isFingerDown();
 
+            // When AoD is disabled and the screen-off FOD area hint is enabled, keep the
+            // OLED in low-power STATE_DOZE for 3 s showing only the subtle FOD outline icon
+            // before powering the panel completely off.
+            boolean shouldShowScreenOffFodHint = justInitialized
+                    && newState == DOZE
+                    && screenState == Display.STATE_OFF
+                    && mUdfpsController != null
+                    && Settings.Secure.getIntForUser(
+                            mContext.getContentResolver(),
+                            SETTING_FOD_SCREEN_OFF_HINT,
+                            1,
+                            mSelectedUserInteractor.getSelectedUserId()) != 0;
+
             if (!messagePending) {
                 if (DEBUG) {
                     Log.d(TAG, "Display state changed to " + screenState + " delayed by "
@@ -194,6 +226,11 @@ public class DozeScreenState implements DozeMachine.Part {
                     }
 
                     mHandler.postDelayed(mApplyPendingScreenState, ENTER_DOZE_DELAY);
+                } else if (shouldShowScreenOffFodHint) {
+                    sendFodAreaHintBroadcast(ACTION_SHOW_AREA_HINT);
+                    applyScreenState(Display.STATE_DOZE);
+                    mPendingScreenState = screenState;
+                    mHandler.postDelayed(mApplyPendingScreenState, SCREEN_OFF_FOD_HINT_DELAY);
                 } else if (shouldDelayTransitionForUDFPS) {
                     mDozeLog.traceDisplayStateDelayedByUdfps(mPendingScreenState);
                     mHandler.postDelayed(mApplyPendingScreenState, UDFPS_DISPLAY_STATE_DELAY);
@@ -204,7 +241,8 @@ public class DozeScreenState implements DozeMachine.Part {
                 Log.d(TAG, "Pending display state change to " + screenState);
             }
 
-            if (shouldDelayTransitionEnteringDoze || shouldDelayTransitionForUDFPS) {
+            if (shouldDelayTransitionEnteringDoze || shouldDelayTransitionForUDFPS
+                    || shouldShowScreenOffFodHint) {
                 mWakeLock.setAcquired(true);
             }
         } else if (turningOff) {
@@ -239,6 +277,12 @@ public class DozeScreenState implements DozeMachine.Part {
             mPendingScreenState = Display.STATE_UNKNOWN;
             mWakeLock.setAcquired(false);
         }
+    }
+
+    private void sendFodAreaHintBroadcast(String action) {
+        Intent intent = new Intent(action);
+        intent.setPackage("org.openui.fod");
+        mContext.sendBroadcastAsUser(intent, UserHandle.CURRENT);
     }
 
     private final AuthController.Callback mAuthControllerCallback = new AuthController.Callback() {
