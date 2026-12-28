@@ -297,6 +297,7 @@ public class Utils {
                     statusString = getRegularChargingStatusString(res);
                 } else if (batteryStatus.isPluggedInWired()) {
                     switch (batteryStatus.getChargingSpeed(context)) {
+                        case BatteryStatus.CHARGING_TURBO:
                         case BatteryStatus.CHARGING_FAST:
                             statusString = getFastChargingStatusString(res);
                             break;

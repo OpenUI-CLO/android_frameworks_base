@@ -51,6 +51,8 @@ public class BatteryStatus {
     public static final int CHARGING_SLOWLY = 0;
     public static final int CHARGING_REGULAR = 1;
     public static final int CHARGING_FAST = 2;
+    public static final int CHARGING_TURBO = 3;
+    private static final int CHARGING_TURBO_THRESHOLD_UW = 22_000_000;
     public static final int LOW_BATTERY_THRESHOLD = 20;
     public static final int SEVERE_LOW_BATTERY_THRESHOLD = 10;
     public static final int EXTREME_LOW_BATTERY_THRESHOLD = 3;
@@ -164,8 +166,9 @@ public class BatteryStatus {
 
         return maxChargingWattage <= 0 ? CHARGING_UNKNOWN :
                 maxChargingWattage < slowThreshold ? CHARGING_SLOWLY :
-                        maxChargingWattage > fastThreshold ? CHARGING_FAST :
-                                CHARGING_REGULAR;
+                        maxChargingWattage >= CHARGING_TURBO_THRESHOLD_UW ? CHARGING_TURBO :
+                                maxChargingWattage > fastThreshold ? CHARGING_FAST :
+                                        CHARGING_REGULAR;
     }
 
     @Override
@@ -397,6 +400,8 @@ public class BatteryStatus {
         } else if (maxChargingMicroWatt
                 < context.getResources().getInteger(R.integer.config_chargingSlowlyThreshold)) {
             return CHARGING_SLOWLY;
+        } else if (maxChargingMicroWatt >= CHARGING_TURBO_THRESHOLD_UW) {
+            return CHARGING_TURBO;
         } else if (maxChargingMicroWatt
                 > context.getResources().getInteger(getFastChargingThresholdResId())) {
             return CHARGING_FAST;

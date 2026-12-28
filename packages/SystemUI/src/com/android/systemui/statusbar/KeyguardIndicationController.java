@@ -1144,6 +1144,11 @@ public class KeyguardIndicationController {
         int chargingId;
         if (mPowerPluggedInWired) {
             switch (mChargingSpeed) {
+                case BatteryStatus.CHARGING_TURBO:
+                    chargingId = hasChargingTime
+                            ? R.string.keyguard_indication_charging_time_turbo
+                            : R.string.keyguard_plugged_in_charging_turbo;
+                    break;
                 case BatteryStatus.CHARGING_FAST:
                     chargingId = hasChargingTime
                             ? R.string.keyguard_indication_charging_time_fast

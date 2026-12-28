@@ -36,6 +36,7 @@ import com.android.settingslib.fuelgauge.BatteryStatus
 import com.android.settingslib.fuelgauge.BatteryStatus.CHARGING_FAST
 import com.android.settingslib.fuelgauge.BatteryStatus.CHARGING_REGULAR
 import com.android.settingslib.fuelgauge.BatteryStatus.CHARGING_SLOWLY
+import com.android.settingslib.fuelgauge.BatteryStatus.CHARGING_TURBO
 import com.android.settingslib.fuelgauge.BatteryStatus.CHARGING_UNKNOWN
 import com.android.settingslib.fuelgauge.BatteryStatus.isBatteryDefender
 import com.android.settingslib.fuelgauge.BatteryUtils
@@ -323,10 +324,17 @@ open class BatteryStatusTest {
                         false /* chargingStringV2Enabled */
                     ),
                     arrayOf(
-                        "maxCurrent=3000000, maxVoltage=9000000 -> CHARGING_FAST",
-                        Optional.of(3000000),
+                        "maxCurrent=2400000, maxVoltage=9000000 -> CHARGING_FAST",
+                        Optional.of(2400000),
                         Optional.of(9000000),
                         CHARGING_FAST,
+                        true /* chargingStringV2Enabled */
+                    ),
+                    arrayOf(
+                        "maxCurrent=3000000, maxVoltage=9000000 -> CHARGING_TURBO",
+                        Optional.of(3000000),
+                        Optional.of(9000000),
+                        CHARGING_TURBO,
                         true /* chargingStringV2Enabled */
                     ),
                     arrayOf(

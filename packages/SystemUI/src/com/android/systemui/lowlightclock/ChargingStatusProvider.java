@@ -111,6 +111,11 @@ public class ChargingStatusProvider {
         final boolean hasChargingTime = chargingTimeRemaining > 0;
         if (mBatteryState.isPowerPluggedInWired()) {
             switch (mBatteryState.getChargingSpeed(mContext)) {
+                case BatteryStatus.CHARGING_TURBO:
+                    chargingId = hasChargingTime
+                            ? R.string.keyguard_indication_charging_time_turbo
+                            : R.string.keyguard_plugged_in_charging_turbo;
+                    break;
                 case BatteryStatus.CHARGING_FAST:
                     chargingId = hasChargingTime
                             ? R.string.keyguard_indication_charging_time_fast
