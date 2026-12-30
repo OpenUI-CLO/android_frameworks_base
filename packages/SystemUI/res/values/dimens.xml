@@ -1136,9 +1136,9 @@
     <!-- The maximum offset in either direction that icons move to prevent burn-in on AOD. -->
     <dimen name="default_burn_in_prevention_offset">15dp</dimen>
 
-    <!-- The maximum offset for the under-display fingerprint sensor (UDFPS) icon in either
-         direction that elements are moved to prevent burn-in on AOD-->
-    <dimen name="udfps_burn_in_offset_x">7px</dimen>
+    <!-- The total distance that the under-display fingerprint sensor (UDFPS) icon is moved on
+         each axis, half of it to each side, to prevent burn-in on AOD-->
+    <dimen name="udfps_burn_in_offset_x">16px</dimen>
     <dimen name="udfps_burn_in_offset_y">20px</dimen>
 
     <!-- The absolute side margins of quick settings -->

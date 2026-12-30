@@ -50,6 +50,7 @@ class BurnInInteractorTest : SysuiTestCase() {
     val fakeKeyguardRepository = kosmos.fakeKeyguardRepository
 
     private val burnInOffset = 7
+    private val udfpsMaxOffset = 4
     private var burnInProgress = 0f
 
     @Mock private lateinit var burnInHelperWrapper: BurnInHelperWrapper
@@ -63,6 +64,12 @@ class BurnInInteractorTest : SysuiTestCase() {
         context
             .getOrCreateTestableResources()
             .addOverride(R.dimen.burn_in_prevention_offset_y, burnInOffset)
+        context
+            .getOrCreateTestableResources()
+            .addOverride(R.dimen.udfps_burn_in_offset_x, udfpsMaxOffset)
+        context
+            .getOrCreateTestableResources()
+            .addOverride(R.dimen.udfps_burn_in_offset_y, udfpsMaxOffset)
         whenever(burnInHelperWrapper.burnInOffset(anyInt(), anyBoolean())).thenReturn(burnInOffset)
         setBurnInProgress(.65f)
 
@@ -81,16 +88,16 @@ class BurnInInteractorTest : SysuiTestCase() {
         testScope.runTest {
             val udfpsBurnInOffsetX by collectLastValue(underTest.deviceEntryIconXOffset)
             val udfpsBurnInOffsetY by collectLastValue(underTest.deviceEntryIconYOffset)
-            assertThat(udfpsBurnInOffsetX).isEqualTo(burnInOffset)
-            assertThat(udfpsBurnInOffsetY).isEqualTo(burnInOffset)
+            assertThat(udfpsBurnInOffsetX).isEqualTo(burnInOffset - 2)
+            assertThat(udfpsBurnInOffsetY).isEqualTo(burnInOffset - 2)
 
             configurationRepository.setScaleForResolution(3f)
-            assertThat(udfpsBurnInOffsetX).isEqualTo(burnInOffset * 3)
-            assertThat(udfpsBurnInOffsetY).isEqualTo(burnInOffset * 3)
+            assertThat(udfpsBurnInOffsetX).isEqualTo(burnInOffset * 3 - 6)
+            assertThat(udfpsBurnInOffsetY).isEqualTo(burnInOffset * 3 - 6)
 
             configurationRepository.setScaleForResolution(.5f)
-            assertThat(udfpsBurnInOffsetX).isEqualTo(burnInOffset / 2)
-            assertThat(udfpsBurnInOffsetY).isEqualTo(burnInOffset / 2)
+            assertThat(udfpsBurnInOffsetX).isEqualTo(burnInOffset / 2 - 1)
+            assertThat(udfpsBurnInOffsetY).isEqualTo(burnInOffset / 2 - 1)
         }
 
     @Test

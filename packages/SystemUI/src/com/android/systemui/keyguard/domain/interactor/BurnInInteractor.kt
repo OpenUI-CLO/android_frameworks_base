@@ -98,7 +98,7 @@ constructor(
     /**
      * Use for max burn-in offBurn-in offsets that ARE specified in pixels. This flow will apply the
      * a scale for any resolution changes. If the max burn-in offset is specified in dp, use
-     * [burnInOffset].
+     * [burnInOffset]. The offsets are centered, so that the icon moves around the sensor.
      */
     private fun burnInOffsetDefinedInPixels(
         @DimenRes maxBurnInOffsetResourceId: Int,
@@ -108,7 +108,8 @@ constructor(
             val maxBurnInOffsetPixels =
                 context.resources.getDimensionPixelSize(maxBurnInOffsetResourceId)
             keyguardInteractor.dozeTimeTick.mapLatest {
-                calculateOffset(maxBurnInOffsetPixels, isXAxis, scale)
+                calculateOffset(maxBurnInOffsetPixels, isXAxis, scale) -
+                    (maxBurnInOffsetPixels * scale / 2).toInt()
             }
         }
     }
