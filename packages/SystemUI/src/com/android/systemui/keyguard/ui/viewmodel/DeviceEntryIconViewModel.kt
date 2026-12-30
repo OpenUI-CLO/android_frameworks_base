@@ -143,7 +143,7 @@ constructor(
             .map {
                 secureSettings.getIntForUser(
                     SETTING_AOD_ICON_MODE,
-                    AOD_ICON_MODE_ALWAYS,
+                    AOD_ICON_MODE_TIMED,
                     UserHandle.USER_CURRENT,
                 )
             }
@@ -178,7 +178,7 @@ constructor(
     private val isEnteringOrInAod: Flow<Boolean> =
         dozeAmount.map { it > 0.05f }.distinctUntilChanged()
 
-    // AOD fingerprint icon visibility: 0 = always, 1 = 3 s after locking, 2 = never.
+    // AOD fingerprint icon visibility: 0 = always, 1 = 3 s after locking (default), 2 = never.
     // Applied only to the foreground icon drawable (not deviceEntryViewAlpha/isVisible) so
     // the UDFPS touch area remains active even when the AoD icon is hidden.
     // On a failed or too-fast scan in AoD, briefly show the icon for 3 s even in timed/never modes.
@@ -355,6 +355,7 @@ constructor(
         const val UNLOCKED_DELAY_MS = 50L
         private const val SETTING_AOD_ICON_MODE = "openui_fod_icon_aod_mode"
         private const val AOD_ICON_MODE_ALWAYS = 0
+        private const val AOD_ICON_MODE_TIMED = 1
         private const val AOD_ICON_MODE_NEVER = 2
         private const val AOD_ICON_TIMED_DURATION_MS = 3000L
     }

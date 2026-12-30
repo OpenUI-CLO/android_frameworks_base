@@ -79,6 +79,7 @@ public class DozeScreenState implements DozeMachine.Part {
     private static final int AOD_TIMED_FOD_ICON_DELAY = 3400;
     private static final String SETTING_FOD_SCREEN_OFF_HINT = "openui_fod_icon_screen_off_hint";
     private static final String SETTING_FOD_AOD_ICON_MODE = "openui_fod_icon_aod_mode";
+    private static final int FOD_AOD_ICON_MODE_TIMED = 1;
     private static final String ACTION_SHOW_AREA_HINT = "org.openui.fod.ACTION_SHOW_AREA_HINT";
     private static final String ACTION_HIDE_AREA_HINT = "org.openui.fod.ACTION_HIDE_AREA_HINT";
 
@@ -231,8 +232,9 @@ public class DozeScreenState implements DozeMachine.Part {
                     if (Settings.Secure.getIntForUser(
                             mContext.getContentResolver(),
                             SETTING_FOD_AOD_ICON_MODE,
-                            0,
-                            mSelectedUserInteractor.getSelectedUserId()) == 1) {
+                            FOD_AOD_ICON_MODE_TIMED,
+                            mSelectedUserInteractor.getSelectedUserId())
+                                    == FOD_AOD_ICON_MODE_TIMED) {
                         enterDelay = AOD_TIMED_FOD_ICON_DELAY;
                     }
                     mHandler.postDelayed(mApplyPendingScreenState, enterDelay);
