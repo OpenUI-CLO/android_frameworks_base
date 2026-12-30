@@ -17,6 +17,7 @@
 package com.android.wm.shell.shared;
 
 import static android.app.ActivityTaskManager.INVALID_TASK_ID;
+import static android.app.WindowConfiguration.WINDOWING_MODE_FULLSCREEN;
 import static android.view.RemoteAnimationTarget.MODE_CHANGING;
 import static android.view.RemoteAnimationTarget.MODE_CLOSING;
 import static android.view.RemoteAnimationTarget.MODE_OPENING;
@@ -25,6 +26,7 @@ import static android.view.WindowManager.LayoutParams.LAST_SYSTEM_WINDOW;
 import static android.view.WindowManager.LayoutParams.TYPE_DOCK_DIVIDER;
 import static android.view.WindowManager.TRANSIT_CHANGE;
 import static android.view.WindowManager.TRANSIT_CLOSE;
+import static android.view.WindowManager.TRANSIT_FLAG_IS_RECENTS;
 import static android.view.WindowManager.TRANSIT_KEYGUARD_GOING_AWAY;
 import static android.view.WindowManager.TRANSIT_PREPARE_BACK_NAVIGATION;
 import static android.view.WindowManager.TRANSIT_OPEN;
@@ -122,6 +124,20 @@ public class TransitionUtil {
     /** Returns `true` if `change` is the divider. */
     public static boolean isDividerBar(TransitionInfo.Change change) {
         return isNonApp(change) && change.hasFlags(FLAG_IS_DIVIDER_BAR);
+    }
+
+    /**
+     * Returns `true` if the leash of a paused task must keep its position. It is a full screen
+     * task, so it is already at the origin unless home holds it where a gesture has found it, when
+     * the app was still opening. Home resets it as soon as it receives the transition.
+     */
+    public static boolean keepsLeashPosition(TransitionInfo.Change change, TransitionInfo info) {
+        return (info.getFlags() & TRANSIT_FLAG_IS_RECENTS) != 0
+                && isClosingType(change.getMode())
+                && change.getTaskInfo() != null
+                && change.getTaskInfo().getWindowingMode() == WINDOWING_MODE_FULLSCREEN
+                && change.getStartAbsBounds().left == 0
+                && change.getStartAbsBounds().top == 0;
     }
 
     /** Returns `true` if `change` is an app's dim layer. */
@@ -310,7 +326,7 @@ public class TransitionUtil {
             // actual dim value).
             t.setAlpha(change.getLeash(), 1.0f);
         }
-        if (!isDividerBar(change)) {
+        if (!isDividerBar(change) && !keepsLeashPosition(change, info)) {
             // For divider, don't modify its inner leash position when creating the outer leash
             // for the transition. In case the position being wrong after the transition finished.
             t.setPosition(change.getLeash(), 0, 0);
