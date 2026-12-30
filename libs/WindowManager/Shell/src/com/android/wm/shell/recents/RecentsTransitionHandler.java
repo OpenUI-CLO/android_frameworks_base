@@ -771,7 +771,8 @@ public class RecentsTransitionHandler implements Transitions.TransitionHandler,
                     } else if (taskInfo != null && taskInfo.topActivityType == ACTIVITY_TYPE_HOME) {
                         ProtoLog.v(ShellProtoLogGroup.WM_SHELL_RECENTS_TRANSITION,
                                 "  not handling home taskId=%d", taskInfo.taskId);
-                        // do nothing
+                        // The app may not cover it if the gesture interrupted its opening
+                        t.setAlpha(target.leash, 1);
                     } else if (TransitionUtil.isOpeningType(change.getMode())) {
                         ProtoLog.v(ShellProtoLogGroup.WM_SHELL_RECENTS_TRANSITION,
                                 "  adding opening leaf taskId=%d", taskInfo.taskId);
