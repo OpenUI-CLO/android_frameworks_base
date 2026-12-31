@@ -109,6 +109,8 @@ public class DozeTriggersTest extends SysuiTestCase {
     @Mock
     private SelectedUserInteractor mSelectedUserInteractor;
     @Mock
+    private AodHider mAodHider;
+    @Mock
     private SessionTracker mSessionTracker;
     @Captor
     private ArgumentCaptor<DozeHost.Callback> mHostCallbackCaptor;
@@ -144,7 +146,8 @@ public class DozeTriggersTest extends SysuiTestCase {
                 asyncSensorManager, wakeLock, mDockManager, mProximitySensor,
                 mProximityCheck, mDozeLog, mBroadcastDispatcher, new FakeSettings(),
                 mAuthController, mUiEventLogger, mSessionTracker, mKeyguardStateController,
-                mDevicePostureController, mUserTracker, mSelectedUserInteractor);
+                mDevicePostureController, mUserTracker, mSelectedUserInteractor,
+                mAodHider);
         mTriggers.setDozeMachine(mMachine);
         waitForSensorManager();
     }

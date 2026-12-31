@@ -105,6 +105,7 @@ public class DozeTriggers implements DozeMachine.Part {
     private final UserTracker mUserTracker;
     private final SelectedUserInteractor mSelectedUserInteractor;
     private final UiEventLogger mUiEventLogger;
+    private final AodHider mAodHider;
 
     private long mNotificationPulseTime;
     private Runnable mAodInterruptRunnable;
@@ -204,7 +205,8 @@ public class DozeTriggers implements DozeMachine.Part {
             KeyguardStateController keyguardStateController,
             DevicePostureController devicePostureController,
             UserTracker userTracker,
-            SelectedUserInteractor selectedUserInteractor) {
+            SelectedUserInteractor selectedUserInteractor,
+            AodHider aodHider) {
         mContext = context;
         mDozeHost = dozeHost;
         mConfig = config;
@@ -226,6 +228,7 @@ public class DozeTriggers implements DozeMachine.Part {
         mKeyguardStateController = keyguardStateController;
         mUserTracker = userTracker;
         mSelectedUserInteractor = selectedUserInteractor;
+        mAodHider = aodHider;
     }
 
     @Override
@@ -311,6 +314,16 @@ public class DozeTriggers implements DozeMachine.Part {
         boolean isWakeDisplayEvent = isQuickPickup || ((isWakeOnPresence || isWakeOnReach)
                 && rawValues != null && rawValues.length > 0 && rawValues[0] != 0);
 
+        if (isTap) {
+            // It only shows AOD if it was hidden. Waking up takes a double tap.
+            if (Boolean.TRUE.equals(mDozeSensors.isProximityCurrentlyNear())) {
+                mDozeLog.traceSensorEventDropped(pulseReason, "prox reporting near");
+            } else {
+                mAodHider.show();
+            }
+            return;
+        }
+
         if (isWakeOnPresence) {
             onWakeScreen(isWakeDisplayEvent,
                     mMachine.isExecutingTransition() ? null : mMachine.getState(),
@@ -330,7 +343,7 @@ public class DozeTriggers implements DozeMachine.Part {
                     mDozeLog.traceSensorEventDropped(pulseReason, "prox reporting near");
                     return;
                 }
-                if (isDoubleTap || isTap) {
+                if (isDoubleTap) {
                     mDozeHost.onSlpiTap(screenX, screenY);
                     gentleWakeUp(pulseReason);
                 } else if (isPickup) {
@@ -386,6 +399,7 @@ public class DozeTriggers implements DozeMachine.Part {
     }
 
     private void onProximityFar(boolean far) {
+        mAodHider.onProximity(!far);
         // Proximity checks are asynchronous and the user might have interacted with the phone
         // when a new event is arriving. This means that a state transition might have happened
         // and the proximity check is now obsolete.
@@ -406,7 +420,7 @@ public class DozeTriggers implements DozeMachine.Part {
             mDozeHost.onIgnoreTouchWhilePulsing(near);
         }
 
-        if (far && (paused || pausing)) {
+        if (far && (paused || pausing) && !mAodHider.isHidden()) {
             mDozeLog.d("Prox FAR, unpausing AOD");
             mMachine.requestState(DozeMachine.State.DOZE_AOD);
         } else if (near && aod) {

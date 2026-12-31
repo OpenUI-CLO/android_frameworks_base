@@ -19,6 +19,7 @@ package com.android.systemui.doze.dagger;
 import android.content.Context;
 import android.hardware.Sensor;
 
+import com.android.systemui.doze.AodHider;
 import com.android.systemui.doze.DozeAuthRemover;
 import com.android.systemui.doze.DozeBrightnessHostForwarder;
 import com.android.systemui.doze.DozeDockHandler;
@@ -81,7 +82,8 @@ public abstract class DozeModule {
             DozeUi dozeUi, DozeScreenState dozeScreenState,
             DozeScreenBrightness dozeScreenBrightness, DozeWallpaperState dozeWallpaperState,
             DozeDockHandler dozeDockHandler, DozeAuthRemover dozeAuthRemover,
-            DozeSuppressor dozeSuppressor, DozeTransitionListener dozeTransitionListener) {
+            DozeSuppressor dozeSuppressor, DozeTransitionListener dozeTransitionListener,
+            AodHider aodHider) {
         return new DozeMachine.Part[]{
                 dozePauser,
                 dozeFalsingManagerAdapter,
@@ -93,7 +95,8 @@ public abstract class DozeModule {
                 dozeDockHandler,
                 dozeAuthRemover,
                 dozeSuppressor,
-                dozeTransitionListener
+                dozeTransitionListener,
+                aodHider
         };
     }
 
