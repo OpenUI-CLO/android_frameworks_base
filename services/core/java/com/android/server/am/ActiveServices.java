@@ -529,6 +529,7 @@ public final class ActiveServices {
 
 // QTI_BEGIN: 2023-04-06: Core: Add servicetracker AIDl support for service lifecycle event
     private vendor.qti.hardware.servicetracker.V1_0.IServicetracker mServicetracker;
+    private boolean mServicetrackerMissing;
     private vendor.qti.hardware.servicetrackeraidl.IServicetracker  mServicetracker_aidl;
 
 // QTI_END: 2023-04-06: Core: Add servicetracker AIDl support for service lifecycle event
@@ -878,6 +879,7 @@ public final class ActiveServices {
 
 // QTI_BEGIN: 2019-06-24: Core: Inform Servicetracker HAL about Service Lifecycle events
     private boolean getServicetrackerInstance() {
+        if (mServicetrackerMissing) return false;
         if (mServicetracker == null ) {
             try {
                 mServicetracker = IServicetracker.getService(false);
@@ -889,6 +891,7 @@ public final class ActiveServices {
             }
             if (mServicetracker == null) {
                 if (DEBUG_SERVICE) Slog.w(TAG, "servicetracker HIDL not available");
+                mServicetrackerMissing = true;
                 return false;
             }
         }

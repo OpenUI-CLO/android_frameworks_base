@@ -326,6 +326,7 @@ public class ActivityTaskSupervisor implements RecentTasks.Callbacks {
 
 // QTI_BEGIN: 2020-06-27: Core: Passing every activity state change to Servicetracker HAL.
     private IServicetracker mServicetracker;
+    private boolean mServicetrackerMissing;
 
 // QTI_END: 2020-06-27: Core: Passing every activity state change to Servicetracker HAL.
     /** Common synchronization logic used to save things to disks. */
@@ -533,7 +534,7 @@ public class ActivityTaskSupervisor implements RecentTasks.Callbacks {
 
 // QTI_BEGIN: 2020-06-27: Core: Passing every activity state change to Servicetracker HAL.
     public IServicetracker getServicetrackerInstance() {
-        if (mServicetracker == null) {
+        if (mServicetracker == null && !mServicetrackerMissing) {
             try {
                 mServicetracker = IServicetracker.getService(false);
             } catch (java.util.NoSuchElementException e) {
@@ -544,6 +545,8 @@ public class ActivityTaskSupervisor implements RecentTasks.Callbacks {
             }
             if (mServicetracker == null) {
                 Slog.w(TAG, "servicetracker HIDL not available");
+                // The HALs start before system_server: it will not show up later.
+                mServicetrackerMissing = true;
                 return null;
             }
         }

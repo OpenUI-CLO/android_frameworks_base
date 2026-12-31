@@ -5802,7 +5802,9 @@ public final class ActivityRecord extends WindowToken {
 
     void callServiceTrackeronActivityStatechange(State state, boolean early_notify) {
 // QTI_BEGIN: 2020-06-27: Core: Passing every activity state change to Servicetracker HAL.
-        IServicetracker mServicetracker;
+        IServicetracker mServicetracker = isLowRamDevice ? null
+                : mAtmService.mTaskSupervisor.getServicetrackerInstance();
+        if (mServicetracker == null) return;
         ActivityDetails aDetails = new ActivityDetails();
         ActivityStats aStats = new ActivityStats();
         int aState = ActivityStates.UNKNOWN;
@@ -5863,11 +5865,7 @@ public final class ActivityRecord extends WindowToken {
                         + early_notify + " state " + state);
             }
             try {
-                mServicetracker = mAtmService.mTaskSupervisor.getServicetrackerInstance();
-                if (mServicetracker != null)
-                    mServicetracker.OnActivityStateChange(aState, aDetails, aStats, early_notify);
-                else
-                    Slog.e(TAG, "Unable to get servicetracker HAL instance");
+                mServicetracker.OnActivityStateChange(aState, aDetails, aStats, early_notify);
             } catch (RemoteException e) {
                     Slog.e(TAG, "Failed to send activity state change details to servicetracker HAL", e);
                     mAtmService.mTaskSupervisor.destroyServicetrackerInstance();
