@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Time between the brightness levels of AOD, which then change one by one and only after the
+         display is in its low power mode. 0 to change at once. -->
+    <integer name="config_openuiDozeBrightnessStepMs">0</integer>
+</resources>

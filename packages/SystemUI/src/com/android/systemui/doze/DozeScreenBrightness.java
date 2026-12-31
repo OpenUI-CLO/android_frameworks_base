@@ -49,6 +49,7 @@ import com.android.systemui.statusbar.phone.DozeParameters;
 import com.android.systemui.statusbar.policy.DevicePostureController;
 import com.android.systemui.util.sensors.AsyncSensorManager;
 import com.android.systemui.util.settings.SystemSettings;
+import com.android.systemui.util.wakelock.WakeLock;
 
 import java.io.PrintWriter;
 import java.util.Arrays;
@@ -68,6 +69,7 @@ public class DozeScreenBrightness extends BroadcastReceiver implements DozeMachi
     protected static final String ACTION_AOD_BRIGHTNESS =
             "com.android.systemui.doze.AOD_BRIGHTNESS";
     protected static final String BRIGHTNESS_BUCKET = "brightness_bucket";
+    private static final String STEP_REASON = "step";
 
     /**
      * Just before the screen times out from user inactivity, DisplayPowerController dims the screen
@@ -112,6 +114,15 @@ public class DozeScreenBrightness extends BroadcastReceiver implements DozeMachi
      */
     private int mDebugBrightnessBucket = -1;
 
+    /** Level shown until the display is in its low power mode, if the light asks for more. */
+    private static final int FIRST_LEVEL = 2;
+    private final int mStepMs;
+    private final WakeLock mStepWakeLock;
+    private final Runnable mStep = this::onStep;
+    private boolean mStepPending;
+    private boolean mLowPowerDisplay;
+    private int mShownLevel = -1;
+
     @Inject
     @SuppressLint("AndroidFrameworkRequiresPermission")
     public DozeScreenBrightness(
@@ -140,6 +151,11 @@ public class DozeScreenBrightness extends BroadcastReceiver implements DozeMachi
         mHandler = handler;
         mDozeLog = dozeLog;
         mSystemSettings = systemSettings;
+
+        mStepMs = context.getResources().getInteger(
+                com.android.systemui.res.R.integer.config_openuiDozeBrightnessStepMs);
+        mStepWakeLock = mStepMs > 0
+                ? WakeLock.createPartial(context, null, "DozeScreenBrightness") : null;
 
         mScreenBrightnessMinimumDimAmountFloat = context.getResources().getFloat(
                 R.dimen.config_screenBrightnessMinimumDimAmountFloat);
@@ -211,7 +227,7 @@ public class DozeScreenBrightness extends BroadcastReceiver implements DozeMachi
     public void updateBrightnessAndReady(boolean force) {
         if (force || mRegistered || mDebugBrightnessBucket != -1) {
             int sensorValue = mDebugBrightnessBucket == -1
-                    ? mLastSensorValue : mDebugBrightnessBucket;
+                    ? levelToShow(mLastSensorValue) : mDebugBrightnessBucket;
             // The level for the ambient light is not capped by the brightness slider: that is for
             // the lit screen, and with a low value AOD could not be read in the light.
             boolean brightnessReady;
@@ -242,6 +258,48 @@ public class DozeScreenBrightness extends BroadcastReceiver implements DozeMachi
             if (scrimOpacity >= 0) {
                 mDozeHost.setAodDimmingScrim(scrimOpacity / 255f);
             }
+        }
+    }
+
+    /** Goes one level at a time from the one shown to the one for the current light. */
+    private int levelToShow(int target) {
+        if (mStepMs <= 0 || target < 1) return target;
+        if (mShownLevel < 1) mShownLevel = Math.min(target, FIRST_LEVEL);
+        if (mShownLevel != target && mLowPowerDisplay && !mStepPending) {
+            mStepPending = true;
+            mStepWakeLock.acquire(STEP_REASON);
+            mHandler.postDelayed(mStep, mStepMs);
+        }
+        return mShownLevel;
+    }
+
+    private void onStep() {
+        mStepPending = false;
+        if (mRegistered && mLowPowerDisplay && mLastSensorValue >= 1 && mShownLevel >= 1) {
+            mShownLevel += Integer.signum(mLastSensorValue - mShownLevel);
+            updateBrightnessAndReady(false /* force */);
+        }
+        mStepWakeLock.release(STEP_REASON);
+    }
+
+    private void cancelSteps() {
+        if (mStepPending) {
+            mStepPending = false;
+            mHandler.removeCallbacks(mStep);
+            mStepWakeLock.release(STEP_REASON);
+        }
+        mShownLevel = -1;
+    }
+
+    @Override
+    public void onScreenState(int displayState) {
+        if (mStepMs <= 0) return;
+        mLowPowerDisplay = displayState == Display.STATE_DOZE
+                || displayState == Display.STATE_DOZE_SUSPEND;
+        if (mLowPowerDisplay) {
+            updateBrightnessAndReady(false /* force */);
+        } else {
+            cancelSteps();
         }
     }
 
@@ -392,6 +450,7 @@ public class DozeScreenBrightness extends BroadcastReceiver implements DozeMachi
             mSensorManager.unregisterListener(this);
             mRegistered = false;
             mLastSensorValue = -1;
+            cancelSteps();
             // Sensor is not enabled, hence we use the default brightness and are always ready.
         }
     }
