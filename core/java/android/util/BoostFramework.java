@@ -95,6 +95,7 @@ public class BoostFramework {
 // QTI_BEGIN: 2018-02-20: Performance: BoostFramework: To Enhance performance.
 /** @hide */
 // QTI_END: 2018-02-20: Performance: BoostFramework: To Enhance performance.
+    private static boolean sInitDone = false;
     private static boolean sIsLoaded = false;
     private static Class<?> sPerfClass = null;
     private static Method sAcquireFunc = null;
@@ -333,7 +334,10 @@ public class BoostFramework {
 // QTI_BEGIN: 2018-02-20: Performance: BoostFramework: To Enhance performance.
         synchronized(BoostFramework.class) {
 // QTI_END: 2018-02-20: Performance: BoostFramework: To Enhance performance.
-            if (sIsLoaded == false) {
+            // Only once per process: on devices without these classes, every new BoostFramework would
+            // look for them again and throw two ClassNotFoundException.
+            if (!sInitDone) {
+                sInitDone = true;
 // QTI_BEGIN: 2018-02-20: Performance: BoostFramework: To Enhance performance.
                 try {
 // QTI_END: 2018-02-20: Performance: BoostFramework: To Enhance performance.
