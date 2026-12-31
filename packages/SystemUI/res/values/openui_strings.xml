@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="openui_pocket_title">Screen covered</string>
+    <string name="openui_pocket_exit">To use it anyway, press and hold volume up</string>
+</resources>

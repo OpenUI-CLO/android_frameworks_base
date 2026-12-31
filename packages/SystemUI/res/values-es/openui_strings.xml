@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="openui_pocket_title">Pantalla tapada</string>
+    <string name="openui_pocket_exit">Para usarla de todos modos, mantén pulsado subir volumen</string>
+</resources>

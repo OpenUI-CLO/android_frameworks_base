@@ -50,6 +50,7 @@ import com.android.systemui.media.taptotransfer.MediaTttCommandLineHelper
 import com.android.systemui.media.taptotransfer.receiver.MediaTttChipControllerReceiver
 import com.android.systemui.media.taptotransfer.sender.MediaTttSenderCoordinator
 import com.android.systemui.mediaprojection.taskswitcher.MediaProjectionTaskSwitcherCoreStartable
+import com.android.systemui.pocket.PocketLock
 import com.android.systemui.settings.MultiUserUtilsModule
 import com.android.systemui.shortcut.ShortcutKeyDispatcher
 import com.android.systemui.statusbar.ImmersiveModeConfirmation
@@ -145,6 +146,12 @@ abstract class SystemUICoreStartableModule {
     @IntoMap
     @ClassKey(KeyguardViewMediator::class)
     abstract fun bindKeyguardViewMediator(sysui: KeyguardViewMediator): CoreStartable
+
+    /** Inject into PocketLock. */
+    @Binds
+    @IntoMap
+    @ClassKey(PocketLock::class)
+    abstract fun bindPocketLock(sysui: PocketLock): CoreStartable
 
     /** Inject into LatencyTests. */
     @Binds
