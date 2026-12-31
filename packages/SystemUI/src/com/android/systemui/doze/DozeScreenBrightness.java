@@ -212,21 +212,22 @@ public class DozeScreenBrightness extends BroadcastReceiver implements DozeMachi
         if (force || mRegistered || mDebugBrightnessBucket != -1) {
             int sensorValue = mDebugBrightnessBucket == -1
                     ? mLastSensorValue : mDebugBrightnessBucket;
+            // The level for the ambient light is not capped by the brightness slider: that is for
+            // the lit screen, and with a low value AOD could not be read in the light.
             boolean brightnessReady;
             if (shouldUseFloatBrightness()) {
                 float brightness = computeBrightnessFloat(sensorValue);
                 brightnessReady = brightness >= 0;
                 if (brightnessReady) {
                     mDozeService.setDozeScreenBrightnessFloat(
-                            clampToDimBrightnessForScreenOffFloat(
-                                    clampToUserSettingFloat(brightness)));
+                            clampToDimBrightnessForScreenOffFloat(brightness));
                 }
             } else {
                 int brightness = computeBrightness(sensorValue);
                 brightnessReady = brightness > 0;
                 if (brightnessReady) {
                     mDozeService.setDozeScreenBrightness(
-                            clampToDimBrightnessForScreenOff(clampToUserSetting(brightness)));
+                            clampToDimBrightnessForScreenOff(brightness));
                 }
             }
 
@@ -301,29 +302,6 @@ public class DozeScreenBrightness extends BroadcastReceiver implements DozeMachi
                             clampToUserSettingOrAutoBrightness(mDefaultDozeBrightness)));
         }
         mDozeHost.setAodDimmingScrim(0f);
-    }
-
-    private int clampToUserSetting(int brightness) {
-        int screenBrightnessModeSetting = mSystemSettings.getIntForUser(
-                Settings.System.SCREEN_BRIGHTNESS_MODE,
-                Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL, UserHandle.USER_CURRENT);
-        if (screenBrightnessModeSetting == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC) {
-            return brightness;
-        }
-
-        return Math.min(brightness, getScreenBrightness());
-    }
-
-    @SuppressLint("AndroidFrameworkRequiresPermission")
-    private float clampToUserSettingFloat(float brightness) {
-        int screenBrightnessModeSetting = mSystemSettings.getIntForUser(
-                Settings.System.SCREEN_BRIGHTNESS_MODE,
-                Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL, UserHandle.USER_CURRENT);
-        if (screenBrightnessModeSetting == Settings.System.SCREEN_BRIGHTNESS_MODE_AUTOMATIC) {
-            return brightness;
-        }
-
-        return Math.min(brightness, getScreenBrightnessFloat());
     }
 
     private int clampToUserSettingOrAutoBrightness(int brightness) {
