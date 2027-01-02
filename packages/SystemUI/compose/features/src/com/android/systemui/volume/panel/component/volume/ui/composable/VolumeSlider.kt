@@ -148,6 +148,8 @@ fun VolumeSlider(
                         sliderState = sliderState,
                         colors = materialSliderColors,
                         isEnabled = state.isEnabled,
+                        thumbTrackGapSize = 0.dp,
+                        trackCornerSize = 20.dp,
                         activeTrackStartIcon =
                             state.icon?.let { icon ->
                                 { iconsState ->
@@ -178,7 +180,7 @@ fun VolumeSlider(
                         interactionSource = interactionSource,
                         enabled = state.isEnabled,
                         colors = materialSliderColors,
-                        thumbSize = DpSize(4.dp, 52.dp),
+                        thumbSize = DpSize(0.dp, 48.dp),
                     )
                 },
                 haptics =

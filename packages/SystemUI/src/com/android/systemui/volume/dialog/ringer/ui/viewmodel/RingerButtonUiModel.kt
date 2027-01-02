@@ -17,7 +17,6 @@
 package com.android.systemui.volume.dialog.ringer.ui.viewmodel
 
 import android.content.Context
-import com.android.internal.R as internalR
 import com.android.settingslib.Utils
 import com.android.systemui.res.R
 
@@ -31,9 +30,9 @@ data class RingerButtonUiModel(
     companion object {
         fun getUnselectedButton(context: Context): RingerButtonUiModel {
             return RingerButtonUiModel(
-                tintColor = context.getColor(internalR.color.materialColorOnSurface),
+                tintColor = context.getColor(R.color.openui_on_glass),
                 backgroundColor = context.getColor(
-                    internalR.color.materialColorSurfaceContainerHighest),
+                    R.color.openui_glass_track),
                 cornerRadius = context.resources.getDimensionPixelSize(
                     R.dimen.volume_dialog_background_square_corner_radius),
             )
@@ -41,8 +40,8 @@ data class RingerButtonUiModel(
 
         fun getSelectedButton(context: Context): RingerButtonUiModel {
             return RingerButtonUiModel(
-                tintColor = context.getColor(internalR.color.materialColorOnPrimary),
-                backgroundColor = context.getColor(internalR.color.materialColorPrimary),
+                tintColor = context.getColor(R.color.openui_on_glass_active),
+                backgroundColor = context.getColor(R.color.openui_glass_active),
                 cornerRadius = context.resources.getDimensionPixelSize(
                     R.dimen.volume_dialog_ringer_selected_button_background_radius),
             )

@@ -23,4 +23,4 @@
     android:contentDescription="@string/accessibility_volume_settings"
     android:scaleType="centerInside"
     android:soundEffectsEnabled="false"
-    android:tint="@androidprv:color/materialColorPrimary" />
+    android:tint="@color/openui_on_glass" />

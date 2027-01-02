@@ -23,7 +23,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -90,10 +90,12 @@ private fun VolumeDialogSlider(
 ) {
     val colors =
         SliderDefaults.colors(
-            activeTickColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            inactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            disabledActiveTickColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            disabledInactiveTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            activeTrackColor = colorResource(R.color.openui_glass_active),
+            activeTickColor = colorResource(R.color.openui_on_glass_active),
+            inactiveTrackColor = colorResource(R.color.openui_glass_track),
+            inactiveTickColor = colorResource(R.color.openui_on_glass),
+            disabledActiveTickColor = colorResource(R.color.openui_on_glass),
+            disabledInactiveTrackColor = colorResource(R.color.openui_glass_track),
         )
     val collectedSliderStateModel by viewModel.state.collectAsStateWithLifecycle(null)
     val sliderStateModel = collectedSliderStateModel ?: return
@@ -141,6 +143,8 @@ private fun VolumeDialogSlider(
                 colors = colors,
                 isEnabled = !sliderStateModel.isDisabled,
                 isVertical = true,
+                thumbTrackGapSize = 0.dp,
+                trackCornerSize = 20.dp,
                 activeTrackStartIcon = { iconsState ->
                     SliderIcon(
                         icon = {
@@ -165,7 +169,7 @@ private fun VolumeDialogSlider(
                 interactionSource = interactions,
                 enabled = !sliderStateModel.isDisabled,
                 colors = colors,
-                thumbSize = DpSize(52.dp, 4.dp),
+                thumbSize = DpSize(40.dp, 0.dp),
             )
         },
         accessibilityParams = AccessibilityParams(contentDescription = sliderStateModel.label),
