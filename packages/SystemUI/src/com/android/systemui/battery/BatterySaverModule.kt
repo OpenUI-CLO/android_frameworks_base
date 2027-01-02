@@ -5,6 +5,7 @@ import com.android.systemui.qs.pipeline.shared.TileSpec
 import com.android.systemui.qs.shared.model.TileCategory
 import com.android.systemui.qs.tileimpl.QSTileImpl
 import com.android.systemui.qs.tiles.BatterySaverTile
+import com.android.systemui.qs.tiles.ChargeBypassTile
 import com.android.systemui.qs.tiles.base.domain.interactor.QSTileAvailabilityInteractor
 import com.android.systemui.qs.tiles.base.shared.model.QSTileConfig
 import com.android.systemui.qs.tiles.base.shared.model.QSTileUIConfig
@@ -30,6 +31,12 @@ interface BatterySaverModule {
     @StringKey(BatterySaverTile.TILE_SPEC)
     fun bindBatterySaverTile(batterySaverTile: BatterySaverTile): QSTileImpl<*>
 
+    /** Inject ChargeBypassTile into tileMap in QSModule */
+    @Binds
+    @IntoMap
+    @StringKey(ChargeBypassTile.TILE_SPEC)
+    fun bindChargeBypassTile(chargeBypassTile: ChargeBypassTile): QSTileImpl<*>
+
     @Binds
     @IntoMap
     @StringKey(BATTERY_SAVER_TILE_SPEC)
@@ -50,6 +57,21 @@ interface BatterySaverModule {
                     QSTileUIConfig.Resource(
                         iconRes = R.drawable.qs_battery_saver_icon_off,
                         labelRes = R.string.battery_detail_switch_title,
+                    ),
+                instanceId = uiEventLogger.getNewInstanceId(),
+                category = TileCategory.UTILITIES,
+            )
+
+        @Provides
+        @IntoMap
+        @StringKey(ChargeBypassTile.TILE_SPEC)
+        fun provideChargeBypassTileConfig(uiEventLogger: QsEventLogger): QSTileConfig =
+            QSTileConfig(
+                tileSpec = TileSpec.create(ChargeBypassTile.TILE_SPEC),
+                uiConfig =
+                    QSTileUIConfig.Resource(
+                        iconRes = R.drawable.ic_openui_charge_bypass,
+                        labelRes = R.string.openui_charge_bypass,
                     ),
                 instanceId = uiEventLogger.getNewInstanceId(),
                 category = TileCategory.UTILITIES,

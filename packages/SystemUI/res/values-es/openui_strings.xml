@@ -2,4 +2,6 @@
 <resources>
     <string name="openui_pocket_title">Pantalla tapada</string>
     <string name="openui_pocket_exit">Para usarla de todos modos, mantén pulsado subir volumen</string>
+    <string name="openui_charge_bypass">Corriente del cargador</string>
+    <string name="openui_charge_bypass_unplugged">Sin cargador</string>
 </resources>

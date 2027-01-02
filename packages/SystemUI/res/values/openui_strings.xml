@@ -2,4 +2,6 @@
 <resources>
     <string name="openui_pocket_title">Screen covered</string>
     <string name="openui_pocket_exit">To use it anyway, press and hold volume up</string>
+    <string name="openui_charge_bypass">Charger power</string>
+    <string name="openui_charge_bypass_unplugged">Not plugged in</string>
 </resources>
