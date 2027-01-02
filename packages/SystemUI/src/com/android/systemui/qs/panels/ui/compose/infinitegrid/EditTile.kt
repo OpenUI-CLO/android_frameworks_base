@@ -110,6 +110,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -127,7 +128,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastMap
 import com.android.compose.gesture.effect.rememberOffsetOverscrollEffectFactory
 import com.android.compose.modifiers.height
-import com.android.compose.theme.LocalAndroidColorScheme
 import com.android.systemui.common.ui.compose.load
 import com.android.systemui.qs.panels.shared.model.SizedTile
 import com.android.systemui.qs.panels.shared.model.SizedTileImpl
@@ -532,6 +532,7 @@ private fun CurrentTilesGrid(
 
     val cells = listState.tiles
     val primaryColor = MaterialTheme.colorScheme.primary
+    val outlineColor = colorResource(R.color.openui_glass_track)
     TileLazyGrid(
         state = gridState,
         columns = GridCells.Fixed(columns),
@@ -540,8 +541,8 @@ private fun CurrentTilesGrid(
             Modifier.fillMaxWidth()
                 .height { totalHeight.roundToPx() }
                 .border(
-                    width = 2.dp,
-                    color = primaryColor,
+                    width = 1.dp,
+                    color = outlineColor,
                     shape = RoundedCornerShape(GridBackgroundCornerRadius),
                 )
                 .dragAndDropTileList(gridState, { gridContentOffset }, listState) { spec ->
@@ -555,7 +556,7 @@ private fun CurrentTilesGrid(
                     drawRoundRect(
                         primaryColor,
                         cornerRadius = CornerRadius(GridBackgroundCornerRadius.toPx()),
-                        alpha = .15f,
+                        alpha = .08f,
                     )
                 }
                 .testTag(CURRENT_TILES_GRID_TEST_TAG),
@@ -1053,7 +1054,7 @@ private object EditModeTileDefaults {
     @Composable
     fun editTileColors(): TileColors =
         TileColors(
-            background = LocalAndroidColorScheme.current.surfaceEffect2,
+            background = colorResource(R.color.openui_glass),
             iconBackground = Color.Transparent,
             label = MaterialTheme.colorScheme.onSurface,
             secondaryLabel = MaterialTheme.colorScheme.onSurface,

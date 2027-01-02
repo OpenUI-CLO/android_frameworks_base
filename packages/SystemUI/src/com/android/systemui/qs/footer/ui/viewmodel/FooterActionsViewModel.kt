@@ -427,7 +427,6 @@ fun powerButtonViewModel(
     onPowerButtonClicked: (Expandable) -> Unit,
     shadeMode: ShadeMode,
 ): FooterActionsButtonViewModel {
-    val isDualShade = shadeMode is ShadeMode.Dual
     return FooterActionsButtonViewModel(
         id = R.id.pm_lite,
         Icon.Resource(
@@ -437,9 +436,9 @@ fun powerButtonViewModel(
         iconTint =
             Utils.getColorAttrDefaultColor(
                 qsThemedContext,
-                if (isDualShade) R.attr.onShadeInactiveVariant else R.attr.onShadeActive,
+                R.attr.onShadeInactiveVariant,
             ),
-        backgroundColor = if (isDualShade) R.attr.shadeInactive else R.attr.shadeActive,
+        backgroundColor = R.attr.shadeInactive,
         onPowerButtonClicked,
     )
 }

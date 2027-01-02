@@ -126,6 +126,9 @@ public class EmptyShadeView extends StackScrollerDecorView implements Launchable
 
     /** Update view colors. */
     public void setTextColors(@ColorInt int onSurface, @ColorInt int onSurfaceVariant) {
+        // Over the dark sheet of the shade in both themes
+        onSurface = mContext.getColor(R.color.openui_on_glass);
+        onSurfaceVariant = onSurface;
         mEmptyText.setTextColor(onSurfaceVariant);
         mEmptyFooterText.setTextColor(onSurface);
         mEmptyFooterText.setCompoundDrawableTintList(ColorStateList.valueOf(onSurface));

@@ -18,9 +18,7 @@ package com.android.systemui.shade.ui
 
 import android.content.res.Configuration
 import android.content.res.Resources
-import android.graphics.Color
 import com.android.internal.graphics.ColorUtils
-import com.android.systemui.res.R
 
 object ShadeColors {
     @JvmStatic
@@ -49,38 +47,27 @@ object ShadeColors {
 
     @JvmStatic
     private fun Resources.shadePanelStandard(): Int {
+        // Dark enough for white text over any content
         return if (isNightMode()) {
-            ColorUtils.setAlphaComponent(
-                getColor(R.color.shade_panel_base, null),
-                (0.48f * 255).toInt(),
-            )
+            ColorUtils.setAlphaComponent(0xFF080A10.toInt(), (0.60f * 255).toInt())
         } else {
-            // A white layer below keeps the panel light over a dark app
-            val layerAbove = ColorUtils.setAlphaComponent(
-                getColor(R.color.shade_panel_base, null),
-                (0.28f * 255).toInt(),
-            )
-            val layerBelow = ColorUtils.setAlphaComponent(Color.WHITE, (0.24f * 255).toInt())
-            ColorUtils.compositeColors(layerAbove, layerBelow)
+            ColorUtils.setAlphaComponent(0xFF3A4458.toInt(), (0.75f * 255).toInt())
         }
     }
 
     @JvmStatic
     private fun Resources.shadePanelFallback(): Int {
-        return getColor(R.color.shade_panel_fallback, null)
+        return if (isNightMode()) 0xFF0C0E14.toInt() else 0xFF3A4458.toInt()
     }
 
+    // The whole shade is a single sheet: no second layer behind the notifications
     @JvmStatic
     private fun Resources.notificationScrimStandard(): Int {
-        val alpha = if (isNightMode()) 0.44f else 0.46f
-        return ColorUtils.setAlphaComponent(
-            getColor(R.color.notification_scrim_base, null),
-            (alpha * 255).toInt(),
-        )
+        return ColorUtils.setAlphaComponent(shadePanelFallback(), 0)
     }
 
     @JvmStatic
     private fun Resources.notificationScrimFallback(): Int {
-        return getColor(R.color.notification_scrim_fallback, null)
+        return shadePanelFallback()
     }
 }

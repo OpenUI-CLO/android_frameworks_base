@@ -16,12 +16,14 @@
 
 package com.android.systemui.qs.panels.ui.compose.infinitegrid
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.util.fastMap
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -165,19 +167,29 @@ constructor(
 
         val (currentTiles, otherTiles) = sizedTiles.partition { it.tile.isCurrent }
         val currentListState = rememberEditListState(currentTiles, columns, largeTilesSpan)
-        DefaultEditTileGrid(
-            listState = currentListState,
-            otherTiles = otherTiles,
-            columns = columns,
-            modifier = modifier,
-            onAddTile = onAddTile,
-            onRemoveTile = onRemoveTile,
-            onSetTiles = onSetTiles,
-            onResize = iconTilesViewModel::resize,
-            onStopEditing = onStopEditing,
-            onReset = viewModel::showResetDialog,
-            largeTilesSpan = largeTilesSpan,
-        )
+        // Same white and glass accents as the rest of the panel
+        val colors =
+            MaterialTheme.colorScheme.copy(
+                primary = colorResource(R.color.openui_glass_active),
+                onPrimary = colorResource(R.color.openui_on_glass_active),
+                primaryContainer = colorResource(R.color.openui_glass_solid),
+                onPrimaryContainer = colorResource(R.color.openui_on_glass),
+            )
+        MaterialTheme(colorScheme = colors) {
+            DefaultEditTileGrid(
+                listState = currentListState,
+                otherTiles = otherTiles,
+                columns = columns,
+                modifier = modifier,
+                onAddTile = onAddTile,
+                onRemoveTile = onRemoveTile,
+                onSetTiles = onSetTiles,
+                onResize = iconTilesViewModel::resize,
+                onStopEditing = onStopEditing,
+                onReset = viewModel::showResetDialog,
+                largeTilesSpan = largeTilesSpan,
+            )
+        }
     }
 
     override fun splitIntoPages(

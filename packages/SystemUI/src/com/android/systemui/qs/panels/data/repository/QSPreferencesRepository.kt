@@ -143,9 +143,10 @@ constructor(
                 }
                 is TilesUpgradePath.ReadFromSettings -> {
                     if (!contains(LARGE_TILES_SPECS_KEY)) {
-                        writeLargeTileSpecs(upgradePath.value)
-                        logger.i("Tiles read from settings set to large: ${upgradePath.value}")
-                        setLargeTilesDefault(false)
+                        // Keep the icon grid: only the default tiles are large
+                        writeLargeTileSpecs(defaultLargeTilesRepository.defaultLargeTiles)
+                        logger.i("Tiles read from settings: using the default large tiles")
+                        setLargeTilesDefault(true)
                     }
                 }
             }

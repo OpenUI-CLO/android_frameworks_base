@@ -332,12 +332,12 @@ private fun TileLabel(
 }
 
 object CommonTileDefaults {
-    val IconSize = 32.dp
-    val LargeTileIconSize = 28.dp
+    val IconSize = 28.dp
+    val LargeTileIconSize = 26.dp
     val SideIconWidth = 32.dp
     val SideIconHeight = 20.dp
-    val ToggleTargetSize = 56.dp
-    val TileHeight = 72.dp
+    val ToggleTargetSize = 48.dp
+    val TileHeight = 64.dp
     val TileStartPadding = 8.dp
     val TileEndPadding = 16.dp
     val TileArrangementPadding = 6.dp

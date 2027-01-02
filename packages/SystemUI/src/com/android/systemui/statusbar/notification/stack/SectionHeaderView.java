@@ -72,6 +72,7 @@ public class SectionHeaderView extends StackScrollerDecorView {
         if (mLabelTextId != null) {
             mLabelView.setText(mLabelTextId);
         }
+        setForegroundColors(0, 0);
         mLabelView.setAccessibilityHeading(true);
         ViewCompat.replaceAccessibilityAction(
                 mLabelView,
@@ -145,7 +146,9 @@ public class SectionHeaderView extends StackScrollerDecorView {
     }
 
     void setForegroundColors(@ColorInt int onSurface, @ColorInt int onSurfaceVariant) {
-        mLabelView.setTextColor(onSurface);
-        mClearAllButton.setImageTintList(ColorStateList.valueOf(onSurfaceVariant));
+        // Always over the dark sheet of the shade
+        mLabelView.setTextColor(mContext.getColor(R.color.openui_on_glass));
+        mClearAllButton.setImageTintList(ColorStateList.valueOf(
+                mContext.getColor(R.color.openui_on_glass)));
     }
 }

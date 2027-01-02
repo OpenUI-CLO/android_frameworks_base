@@ -1665,6 +1665,11 @@ public class ScrimController implements ViewTreeObserver.OnPreDrawListener, Dump
 
     private void onThemeChanged() {
         updateThemeColors();
+        if (mState == ScrimState.UNLOCKED || mState == ScrimState.SHADE_LOCKED) {
+            // The shade tint depends on the theme
+            mState.prepare(mState);
+            applyState();
+        }
         scheduleUpdate();
     }
 

@@ -200,6 +200,8 @@ public enum ScrimState {
                 mBehindTint = ShadeColors.shadePanel(mScrimBehind.getResources(),
                         mIsBlurSupported.get());
                 mBehindAlpha = Color.alpha(mBehindTint) / 255.0f;
+                // Opaque tint: the view alpha already carries the transparency
+                mBehindTint |= 0xFF000000;
                 mNotifTint = ShadeColors.notificationScrim(mScrimBehind.getResources(),
                         mIsBlurSupported.get());
                 mNotifAlpha = Color.alpha(mNotifTint) / 255.0f;
@@ -334,6 +336,8 @@ public enum ScrimState {
                 mBehindTint = ShadeColors.shadePanel(mScrimBehind.getResources(),
                         mIsBlurSupported.get());
                 mBehindAlpha = Color.alpha(mBehindTint) / 255.0f;
+                // Opaque tint: the view alpha already carries the transparency
+                mBehindTint |= 0xFF000000;
                 mNotifTint = ShadeColors.notificationScrim(mScrimBehind.getResources(),
                         mIsBlurSupported.get());
                 mNotifAlpha = Color.alpha(mNotifTint) / 255.0f;

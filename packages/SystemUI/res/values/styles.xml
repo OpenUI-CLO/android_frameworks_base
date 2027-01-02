@@ -515,7 +515,7 @@
         <item name="containerStyle">@style/AuthNonBioCredentialPinPasswordContainerStyle</item>
     </style>
 
-    <style name="Theme.SystemUI.QuickSettings" parent="@*android:style/Theme.DeviceDefault.DayNight">
+    <style name="Theme.SystemUI.QuickSettings" parent="@*android:style/Theme.DeviceDefault">
         <item name="isQsTheme">true</item>
         <item name="lightIconTheme">@style/QSIconTheme</item>
         <item name="darkIconTheme">@style/QSIconTheme</item>
@@ -532,9 +532,9 @@
         <item name="onSurfaceVariant">@androidprv:color/materialColorOnSurfaceVariant</item>
         <item name="outline">@androidprv:color/materialColorOutline</item>
 
-        <item name="shadeActive">@androidprv:color/customColorShadeActive</item>
-        <item name="onShadeActive">@androidprv:color/customColorOnShadeActive</item>
-        <item name="onShadeActiveVariant">@androidprv:color/customColorOnShadeActiveVariant</item>
+        <item name="shadeActive">@color/openui_glass_active</item>
+        <item name="onShadeActive">@color/openui_on_glass_active</item>
+        <item name="onShadeActiveVariant">@color/openui_on_glass_active</item>
         <item name="shadeInactive">@color/openui_qs_tile_inactive</item>
         <item name="onShadeInactive">@color/openui_qs_on_tile_inactive</item>
         <item name="onShadeInactiveVariant">@color/openui_qs_on_tile_inactive_variant</item>

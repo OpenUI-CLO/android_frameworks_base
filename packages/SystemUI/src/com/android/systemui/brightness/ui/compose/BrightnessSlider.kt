@@ -74,7 +74,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.app.tracing.coroutines.launchTraced as launch
 import com.android.compose.modifiers.padding
-import com.android.compose.theme.LocalAndroidColorScheme
 import com.android.compose.ui.graphics.drawInOverlay
 import com.android.systemui.Flags
 import com.android.systemui.biometrics.Utils.toBitmap
@@ -212,7 +211,7 @@ fun BrightnessSlider(
             SliderDefaults.Thumb(
                 interactionSource = interactionSource,
                 enabled = enabled,
-                thumbSize = DpSize(4.dp, 52.dp),
+                thumbSize = DpSize(0.dp, 48.dp),
                 colors = colors,
             )
         },
@@ -257,7 +256,7 @@ fun BrightnessSlider(
                             iconInactiveAlphaAnimatable.value exportAs
                                 BrightnessSliderMotionTestKeys.InactiveIconAlpha
                         }
-                        .height(40.dp)
+                        .height(48.dp)
                         .drawWithContent {
                             drawContent()
 
@@ -415,17 +414,17 @@ data class ContainerColors(val idleColor: Color, val mirrorColor: Color) {
         fun singleColor(color: Color) = ContainerColors(color, color)
 
         val defaultContainerColor: Color
-            @Composable @ReadOnlyComposable get() = colorResource(R.color.shade_panel_fallback)
+            @Composable @ReadOnlyComposable get() = colorResource(R.color.openui_glass_solid)
     }
 }
 
 private object Dimensions {
     val SliderBackgroundFrameSize = DpSize(10.dp, 6.dp)
-    val SliderBackgroundRoundedCorner = 24.dp
-    val SliderTrackRoundedCorner = 12.dp
+    val SliderBackgroundRoundedCorner = 30.dp
+    val SliderTrackRoundedCorner = 24.dp
     val IconSize = DpSize(28.dp, 28.dp)
-    val IconPadding = 6.dp
-    val ThumbTrackGapSize = 6.dp
+    val IconPadding = 12.dp
+    val ThumbTrackGapSize = 0.dp
 }
 
 private object AnimationSpecs {
@@ -450,8 +449,9 @@ object BrightnessSliderMotionTestKeys {
 private fun colors(): SliderColors {
     return SliderDefaults.colors()
         .copy(
-            inactiveTrackColor = LocalAndroidColorScheme.current.surfaceEffect2,
-            activeTickColor = MaterialTheme.colorScheme.onPrimary,
-            inactiveTickColor = MaterialTheme.colorScheme.onSurface,
+            activeTrackColor = colorResource(R.color.openui_glass_active),
+            inactiveTrackColor = colorResource(R.color.openui_glass),
+            activeTickColor = colorResource(R.color.openui_on_glass_active),
+            inactiveTickColor = colorResource(R.color.openui_on_glass),
         )
 }

@@ -38,6 +38,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
@@ -63,6 +65,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -78,7 +81,6 @@ import com.android.compose.animation.Expandable
 import com.android.compose.animation.bounceable
 import com.android.compose.animation.rememberExpandableController
 import com.android.compose.modifiers.thenIf
-import com.android.compose.theme.LocalAndroidColorScheme
 import com.android.systemui.Flags
 import com.android.systemui.animation.Expandable
 import com.android.systemui.common.shared.model.Icon
@@ -188,7 +190,11 @@ fun Tile(
                         orientation = Orientation.Horizontal,
                         bounceEnd = currentBounceableInfo.bounceEnd,
                     )
-                    .graphicsLayer { alpha = animatedAlpha },
+                    .graphicsLayer { alpha = animatedAlpha }
+                    .thenIf(iconOnly) {
+                        Modifier.wrapContentWidth(Alignment.CenterHorizontally)
+                            .width(TileDefaults.IconTileWidth)
+                    },
         ) { expandable ->
             val longClick: (() -> Unit)? =
                 {
@@ -381,67 +387,66 @@ data class TileColors(
 )
 
 private object TileDefaults {
-    val ActiveIconCornerRadius = 16.dp
-    val ActiveTileCornerRadius = 24.dp
+    // Round in every state: the color tells whether a tile is on
+    val ActiveIconCornerRadius = InactiveCornerRadius
+    val ActiveTileCornerRadius = InactiveCornerRadius
+    val IconTileWidth = TileHeight
 
-    /** An active icon tile uses the active color as background */
     @Composable
     @ReadOnlyComposable
     fun activeIconTileColors(): TileColors =
         TileColors(
-            background = MaterialTheme.colorScheme.primary,
-            iconBackground = MaterialTheme.colorScheme.primary,
-            label = MaterialTheme.colorScheme.onPrimary,
-            secondaryLabel = MaterialTheme.colorScheme.onPrimary,
-            icon = MaterialTheme.colorScheme.onPrimary,
+            background = colorResource(R.color.openui_glass_active),
+            iconBackground = colorResource(R.color.openui_glass_active),
+            label = colorResource(R.color.openui_on_glass_active),
+            secondaryLabel = colorResource(R.color.openui_on_glass_active),
+            icon = colorResource(R.color.openui_on_glass_active),
         )
 
-    /** An active tile with dual target only show the active color on the icon */
     @Composable
     @ReadOnlyComposable
     fun activeDualTargetTileColors(): TileColors =
         TileColors(
-            background = LocalAndroidColorScheme.current.surfaceEffect2,
-            iconBackground = MaterialTheme.colorScheme.primary,
-            label = MaterialTheme.colorScheme.onSurface,
-            secondaryLabel = MaterialTheme.colorScheme.onSurface,
-            icon = MaterialTheme.colorScheme.onPrimary,
+            background = colorResource(R.color.openui_glass),
+            iconBackground = colorResource(R.color.openui_glass_active),
+            label = colorResource(R.color.openui_on_glass),
+            secondaryLabel = colorResource(R.color.openui_on_glass),
+            icon = colorResource(R.color.openui_on_glass_active),
         )
 
     @Composable
     @ReadOnlyComposable
     fun inactiveDualTargetTileColors(): TileColors =
         TileColors(
-            background = LocalAndroidColorScheme.current.surfaceEffect2,
-            iconBackground = LocalAndroidColorScheme.current.surfaceEffect3,
-            label = MaterialTheme.colorScheme.onSurface,
-            secondaryLabel = MaterialTheme.colorScheme.onSurface,
-            icon = MaterialTheme.colorScheme.onSurface,
+            background = colorResource(R.color.openui_glass),
+            iconBackground = colorResource(R.color.openui_glass),
+            label = colorResource(R.color.openui_on_glass),
+            secondaryLabel = colorResource(R.color.openui_on_glass),
+            icon = colorResource(R.color.openui_on_glass),
         )
 
     @Composable
     @ReadOnlyComposable
     fun inactiveTileColors(): TileColors =
         TileColors(
-            background = LocalAndroidColorScheme.current.surfaceEffect2,
+            background = colorResource(R.color.openui_glass),
             iconBackground = Color.Transparent,
-            label = MaterialTheme.colorScheme.onSurface,
-            secondaryLabel = MaterialTheme.colorScheme.onSurface,
-            icon = MaterialTheme.colorScheme.onSurface,
+            label = colorResource(R.color.openui_on_glass),
+            secondaryLabel = colorResource(R.color.openui_on_glass),
+            icon = colorResource(R.color.openui_on_glass),
         )
 
     @Composable
     @ReadOnlyComposable
-    fun unavailableTileColors(): TileColors {
-        return TileColors(
-            background = LocalAndroidColorScheme.current.surfaceEffect2,
-            iconBackground = LocalAndroidColorScheme.current.surfaceEffect2,
-            label = MaterialTheme.colorScheme.onSurface,
-            secondaryLabel = MaterialTheme.colorScheme.onSurface,
-            icon = MaterialTheme.colorScheme.onSurface,
+    fun unavailableTileColors(): TileColors =
+        TileColors(
+            background = colorResource(R.color.openui_glass),
+            iconBackground = Color.Transparent,
+            label = colorResource(R.color.openui_on_glass),
+            secondaryLabel = colorResource(R.color.openui_on_glass),
+            icon = colorResource(R.color.openui_on_glass),
             alpha = .38f,
         )
-    }
 
     @Composable
     @ReadOnlyComposable

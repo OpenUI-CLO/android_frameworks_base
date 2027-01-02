@@ -379,8 +379,7 @@ public class FooterView extends StackScrollerDecorView {
      */
     public void updateColors() {
         Resources.Theme theme = mContext.getTheme();
-        final @ColorInt int onSurface = mContext.getColor(
-                com.android.internal.R.color.materialColorOnSurface);
+        final @ColorInt int onSurface = mContext.getColor(R.color.openui_on_glass);
         // Same resource, separate drawables to prevent touch effects from showing on the wrong
         // button.
         final Drawable clearAllBg = theme.getDrawable(R.drawable.notif_footer_btn_background);
@@ -407,8 +406,12 @@ public class FooterView extends StackScrollerDecorView {
                             com.android.internal.R.color.materialColorSurfaceContainer);
                 }
             } else {
-                scHigh = mContext.getColor(
-                        com.android.internal.R.color.materialColorSurfaceContainerHigh);
+                scHigh = mContext.getColor(R.color.openui_glass_solid);
+                clearAllBg.setAlpha(0x80);
+                settingsBg.setAlpha(0x80);
+                if (historyBg != null) {
+                    historyBg.setAlpha(0x80);
+                }
             }
             if (scHigh != 0) {
                 final ColorFilter bgColorFilter = new PorterDuffColorFilter(scHigh, SRC_ATOP);

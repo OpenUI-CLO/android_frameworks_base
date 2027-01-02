@@ -24,12 +24,12 @@
     <color name="qs_tile_divider">#29ffffff</color><!-- 16% white -->
     <color name="qs_detail_button_white">#B3FFFFFF</color><!-- 70% white -->
     <color name="status_bar_clock_color">#FFFFFFFF</color>
-    <color name="shade_header_text_color">#E61A1C1E</color>
-    <color name="openui_qs_tile_inactive">#CCFFFFFF</color>
-    <color name="openui_qs_on_tile_inactive">#E61A1C1E</color>
-    <color name="openui_qs_on_tile_inactive_variant">#B344474E</color>
-    <color name="openui_qs_tile_disabled">#80FFFFFF</color>
-    <color name="openui_qs_under_surface">#66FFFFFF</color>
+    <color name="shade_header_text_color">#FFFFFFFF</color>
+    <color name="openui_qs_tile_inactive">@color/openui_glass</color>
+    <color name="openui_qs_on_tile_inactive">@color/openui_on_glass</color>
+    <color name="openui_qs_on_tile_inactive_variant">@color/openui_on_glass_variant</color>
+    <color name="openui_qs_tile_disabled">@color/openui_glass</color>
+    <color name="openui_qs_under_surface">@android:color/transparent</color>
     <color name="qs_tile_disabled_color">#9E9E9E</color> <!-- 38% black -->
     <color name="status_bar_icons_hover_color_light">#38FFFFFF</color> <!-- 22% white -->
     <color name="status_bar_icons_hover_color_dark">#38000000</color> <!-- 22% black -->
@@ -53,12 +53,12 @@
     <color name="global_actions_grid_background">#F1F3F4</color>
 
     <!-- Colors for Power Menu Lite -->
-    <color name="global_actions_lite_background">#191C18</color>
-    <color name="global_actions_lite_button_background">#303030</color>
+    <color name="global_actions_lite_background">@android:color/transparent</color>
+    <color name="global_actions_lite_button_background">#CC2C3444</color>
     <color name="global_actions_lite_button_background_focused">#808080</color>
-    <color name="global_actions_lite_text">#F0F0F0</color>
-    <color name="global_actions_lite_emergency_background">#F85D4D</color>
-    <color name="global_actions_lite_emergency_icon">@color/GM2_grey_900</color>
+    <color name="global_actions_lite_text">@color/openui_on_glass</color>
+    <color name="global_actions_lite_emergency_background">#CF3B3B</color>
+    <color name="global_actions_lite_emergency_icon">@color/openui_on_glass</color>
 
     <color name="global_actions_shutdown_ui_text">@color/control_primary_text</color>
 
