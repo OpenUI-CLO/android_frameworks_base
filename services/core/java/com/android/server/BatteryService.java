@@ -328,6 +328,7 @@ public final class BatteryService extends SystemService {
     private ActivityManagerInternal mActivityManagerInternal;
 
     private HealthServiceWrapper mHealthServiceWrapper;
+    @Nullable private ChargeHoldController mChargeHold;
     private BatteryPropertiesRegistrar mBatteryPropertiesRegistrar;
     private ArrayDeque<Bundle> mBatteryLevelsEventQueue;
     private long mLastBatteryLevelChangedSentMs;
@@ -514,6 +515,14 @@ public final class BatteryService extends SystemService {
                         Settings.Global.LOW_POWER_MODE_TRIGGER_LEVEL),
                         false, obs, UserHandle.USER_ALL);
                 updateBatteryWarningLevelLocked();
+            }
+        } else if (phase == PHASE_BOOT_COMPLETED) {
+            synchronized (mLock) {
+                mChargeHold = new ChargeHoldController(mContext, mHealthServiceWrapper);
+                if (mHealthInfo != null) {
+                    mChargeHold.onBatteryChanged(
+                            mPlugType != BATTERY_PLUGGED_NONE, mHealthInfo.batteryLevel);
+                }
             }
         }
     }
@@ -770,6 +779,11 @@ public final class BatteryService extends SystemService {
 
         shutdownIfNoPowerLocked();
         shutdownIfOverTempLocked();
+
+        if (mChargeHold != null) {
+            mChargeHold.onBatteryChanged(
+                    mPlugType != BATTERY_PLUGGED_NONE, mHealthInfo.batteryLevel);
+        }
 
         if (force || mHealthInfo.chargingPolicy != mLastChargingPolicy) {
             mLastChargingPolicy = mHealthInfo.chargingPolicy;
@@ -1700,6 +1714,7 @@ public final class BatteryService extends SystemService {
                 pw.println("  temperature: " + mHealthInfo.batteryTemperatureTenthsCelsius);
                 pw.println("  technology: " + mHealthInfo.batteryTechnology);
                 pw.println("  Charging state: " + mHealthInfo.chargingState);
+                if (mChargeHold != null) mChargeHold.dump(pw);
                 pw.println("  Charging policy: " + mHealthInfo.chargingPolicy);
                 pw.println("  Capacity level: " + mHealthInfo.batteryCapacityLevel);
             } else {

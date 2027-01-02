@@ -67,6 +67,9 @@ public abstract class HealthServiceWrapper {
      */
     public abstract void scheduleUpdate() throws RemoteException;
 
+    /** Sets a {@link android.hardware.health.BatteryChargingPolicy}. Only AIDL HALs have it. */
+    public void setChargingPolicy(int policy) throws RemoteException {}
+
     /**
      * Calls into getHealthInfo() in the health HAL. This returns a cached value in
      * the health HAL
