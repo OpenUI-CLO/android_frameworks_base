@@ -43,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.tooling.preview.Preview
 import com.android.settingslib.spa.framework.theme.SettingsDimension
+import com.android.settingslib.spa.framework.theme.settingsBackground
 import com.android.settingslib.spa.framework.theme.toMediumWeight
 import com.android.settingslib.spa.framework.util.annotatedStringResource
 
@@ -64,7 +65,7 @@ interface TopIntroPreferenceModel {
 @Composable
 fun TopIntroPreference(model: TopIntroPreferenceModel) {
     var expanded by remember { mutableStateOf(false) }
-    Column(Modifier.background(MaterialTheme.colorScheme.surfaceContainer)) {
+    Column(Modifier.background(MaterialTheme.colorScheme.settingsBackground)) {
         // TopIntroPreference content.
         Column(
             modifier =

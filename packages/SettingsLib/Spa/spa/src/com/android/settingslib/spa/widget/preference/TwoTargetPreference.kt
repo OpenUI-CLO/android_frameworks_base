@@ -35,6 +35,7 @@ import com.android.settingslib.spa.framework.theme.SettingsDimension
 import com.android.settingslib.spa.framework.theme.SettingsOpacity.alphaForEnabled
 import com.android.settingslib.spa.framework.theme.divider
 import com.android.settingslib.spa.framework.theme.isSpaExpressiveEnabled
+import com.android.settingslib.spa.framework.theme.settingsCard
 import com.android.settingslib.spa.framework.util.wrapOnClickWithLog
 
 @Composable
@@ -51,7 +52,7 @@ internal fun TwoTargetPreference(
             Modifier.fillMaxWidth()
                 .then(
                     if (isSpaExpressiveEnabled)
-                        Modifier.background(MaterialTheme.colorScheme.surfaceBright)
+                        Modifier.background(MaterialTheme.colorScheme.settingsCard)
                     else Modifier
                 )
                 .padding(end = SettingsDimension.itemPaddingEnd),

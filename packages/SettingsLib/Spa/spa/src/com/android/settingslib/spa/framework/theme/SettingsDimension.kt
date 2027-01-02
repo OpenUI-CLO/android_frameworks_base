@@ -20,6 +20,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.ui.unit.dp
 
 object SettingsDimension {
+    /** Gap between two items of a category. */
+    val categoryDivider = 1.dp
+
+    /** Space between a category and the edge of the screen. */
+    val categoryMargin = 10.dp
+
     val paddingTiny = 2.dp
     val paddingExtraSmall = 4.dp
     val paddingExtraSmall1 = 6.dp
@@ -94,7 +100,7 @@ object SettingsDimension {
     val illustrationPadding = paddingLarge
     val illustrationCornerRadius = 28.dp
 
-    val preferenceMinHeight = 72.dp
+    val preferenceMinHeight = 52.dp
 
     val spinnerOptionMinHeight = 48.dp
     val spinnerIconSize = 20.dp

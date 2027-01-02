@@ -31,7 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -39,9 +38,9 @@ import androidx.compose.ui.unit.dp
 import com.android.settingslib.spa.framework.compose.thenIf
 import com.android.settingslib.spa.framework.theme.SettingsDimension
 import com.android.settingslib.spa.framework.theme.SettingsOpacity.alphaForEnabled
-import com.android.settingslib.spa.framework.theme.SettingsShape
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import com.android.settingslib.spa.framework.theme.isSpaExpressiveEnabled
+import com.android.settingslib.spa.framework.theme.settingsCard
 import com.android.settingslib.spa.widget.ui.LocalIsInCategory
 import com.android.settingslib.spa.widget.ui.SettingsTitle
 
@@ -58,7 +57,7 @@ internal fun BaseLayout(
     paddingVertical: Dp = SettingsDimension.itemPaddingVertical,
     widget: @Composable () -> Unit = {},
 ) {
-    val surfaceBright = MaterialTheme.colorScheme.surfaceBright
+    val cardColor = MaterialTheme.colorScheme.settingsCard
     Row(
         modifier =
             modifier
@@ -68,7 +67,7 @@ internal fun BaseLayout(
                     Modifier.heightIn(min = SettingsDimension.preferenceMinHeight)
                 }
                 .thenIf(isSpaExpressiveEnabled && LocalIsInCategory.current) {
-                    Modifier.clip(SettingsShape.CornerExtraSmall).background(surfaceBright)
+                    Modifier.background(cardColor)
                 }
                 .padding(end = paddingEnd),
         verticalAlignment = Alignment.CenterVertically,

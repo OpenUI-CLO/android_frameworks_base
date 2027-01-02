@@ -16,6 +16,6 @@
   -->
 
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/settingslib_materialColorSurfaceBright" />
+    <solid android:color="@color/settingslib_openui_card" />
     <corners android:radius="28dp"/>
 </shape>

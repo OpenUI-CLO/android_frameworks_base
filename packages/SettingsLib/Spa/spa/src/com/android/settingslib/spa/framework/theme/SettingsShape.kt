@@ -24,7 +24,7 @@ object SettingsShape {
 
     val CornerMedium = RoundedCornerShape(12.dp)
 
-    val CornerMedium2 = RoundedCornerShape(20.dp)
+    val CornerMedium2 = RoundedCornerShape(26.dp)
 
     val CornerLarge = RoundedCornerShape(24.dp)
 

@@ -52,11 +52,12 @@ open class SettingsPreferenceGroupAdapter(preferenceGroup: PreferenceGroup) :
     init {
         val context = preferenceGroup.context
         mNormalPaddingStart =
-            context.resources.getDimensionPixelSize(R.dimen.settingslib_expressive_space_small1)
-        mGroupPaddingStart = mNormalPaddingStart * 2
+            context.resources.getDimensionPixelSize(R.dimen.settingslib_preference_card_margin)
+        mGroupPaddingStart =
+            context.resources.getDimensionPixelSize(R.dimen.settingslib_preference_divider_inset)
         mNormalPaddingEnd =
-            context.resources.getDimensionPixelSize(R.dimen.settingslib_expressive_space_small1)
-        mGroupPaddingEnd = mNormalPaddingEnd * 2
+            context.resources.getDimensionPixelSize(R.dimen.settingslib_preference_card_margin)
+        mGroupPaddingEnd = mGroupPaddingStart
         val outValue = TypedValue()
         context.theme.resolveAttribute(
             android.R.attr.selectableItemBackground,
@@ -199,6 +200,10 @@ open class SettingsPreferenceGroupAdapter(preferenceGroup: PreferenceGroup) :
         return when {
             // This item handles edge to edge itself
             item is NormalPaddingMixin && item is GroupSectionDividerMixin -> 0 to 0
+
+            // The title of a group lines up with the text inside the card.
+            item is PreferenceCategory && item !is NormalPaddingMixin ->
+                mGroupPaddingStart to mGroupPaddingEnd
 
             // According to mappingPreferenceGroup(), backgroundRes == 0 means this item is
             // GroupSectionDividerMixin or PreferenceCategory, which is design to have normal

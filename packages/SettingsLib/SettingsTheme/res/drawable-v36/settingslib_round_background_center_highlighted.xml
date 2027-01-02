@@ -17,13 +17,12 @@
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="?android:colorControlHighlight">
     <item
-        android:end="?android:attr/listPreferredItemPaddingEnd"
-        android:start="?android:attr/listPreferredItemPaddingStart"
-        android:top="2dp">
+        android:end="@dimen/settingslib_preference_card_margin"
+        android:start="@dimen/settingslib_preference_card_margin">
         <shape
             android:shape="rectangle"
             android:tint="?android:attr/colorAccent">
-            <corners android:radius="4dp" />
+            <corners android:radius="0dp" />
             <solid android:color="#42000000" />
         </shape>
     </item>

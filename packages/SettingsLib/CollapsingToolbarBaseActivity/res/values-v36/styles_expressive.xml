@@ -22,6 +22,7 @@
         <item name="expandedTitleMarginEnd">@dimen/settingslib_expressive_space_small4</item>
         <item name="expandedTitleMarginBottom">@dimen/settingslib_expressive_space_medium1</item>
         <item name="expandedTitleGravity">center_horizontal|bottom</item>
+        <item name="titleCollapseMode">fade</item>
         <item name="maxLines">3</item>
         <item name="scrimVisibleHeightTrigger">@dimen/settingslib_scrim_visible_height_trigger</item>
         <item name="contentScrim">@color/settingslib_materialColorSurfaceVariant</item>
@@ -31,7 +32,7 @@
         <item name="expandedTitleTextColor">@color/settingslib_materialColorOnSurface</item>
     </style>
     <style name="SettingsLibCollapsingToolbarLayoutStyle.Expressive">
-        <item name="contentScrim">@color/settingslib_materialColorSurfaceContainer</item>
+        <item name="contentScrim">@color/settingslib_openui_background</item>
     </style>
 
     <style name="SettingsLibCollapsingToolbarTitle.Collapsed" parent="@style/TextAppearance.SettingsLib.TitleLarge.Emphasized">
@@ -40,6 +41,6 @@
     </style>
 
     <style name="SettingsLibCollapsingToolbarTitle.Expanded" parent="@style/TextAppearance.SettingsLib.DisplaySmall.Emphasized">
-        <item name="android:textSize">36dp</item>
+        <item name="android:textSize">34dp</item>
     </style>
 </resources>

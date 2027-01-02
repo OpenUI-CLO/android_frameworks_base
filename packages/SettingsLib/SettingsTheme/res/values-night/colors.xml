@@ -55,4 +55,9 @@
     <color name="settingslib_colorContentLevel_high">@color/m3_ref_palette_red10</color>
     <color name="settingslib_colorBackgroundLevel_low">@color/m3_ref_palette_green70</color>
     <color name="settingslib_colorContentLevel_low">@color/m3_ref_palette_green10</color>
+
+    <!-- OpenUI surfaces: page background and grouped cards -->
+    <color name="settingslib_openui_background">#000000</color>
+    <color name="settingslib_openui_card">#17191E</color>
+    <color name="settingslib_openui_divider">#26FFFFFF</color>
 </resources>

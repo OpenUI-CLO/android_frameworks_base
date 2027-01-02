@@ -38,6 +38,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import com.android.settingslib.spa.framework.compose.thenIf
 import com.android.settingslib.spa.framework.theme.SettingsDimension
 import com.android.settingslib.spa.framework.theme.isSpaExpressiveEnabled
+import com.android.settingslib.spa.framework.theme.settingsCard
 import com.android.settingslib.spa.widget.ui.Category
 import com.android.settingslib.spa.widget.ui.SettingsListItem
 
@@ -60,13 +61,13 @@ fun Radio2(
     onIdSelected: (id: Int) -> Unit,
 ) {
     val selected = option.id == selectedId
-    val surfaceBright = MaterialTheme.colorScheme.surfaceBright
+    val cardColor = MaterialTheme.colorScheme.settingsCard
     Row(
         modifier =
             Modifier.fillMaxWidth()
                 .thenIf(isSpaExpressiveEnabled) {
                     Modifier.heightIn(min = SettingsDimension.preferenceMinHeight)
-                        .background(surfaceBright)
+                        .background(cardColor)
                 }
                 .selectable(
                     selected = selected,

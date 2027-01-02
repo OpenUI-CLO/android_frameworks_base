@@ -18,17 +18,16 @@
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="?android:colorControlHighlight">
     <item
-        android:start="?android:attr/listPreferredItemPaddingStart"
-        android:end="?android:attr/listPreferredItemPaddingEnd"
-        android:top="2dp"
-        android:bottom="16dp">
+        android:start="@dimen/settingslib_preference_card_margin"
+        android:end="@dimen/settingslib_preference_card_margin"
+        android:bottom="@dimen/settingslib_preference_group_spacing">
         <shape android:shape="rectangle">
             <solid
                 android:color="@color/settingslib_materialColorSurfaceContainer" />
             <corners
                 android:radius="@dimen/settingslib_expressive_radius_extralarge1" />
             <padding
-                android:bottom="16dp"/>
+                android:bottom="@dimen/settingslib_preference_group_spacing"/>
         </shape>
     </item>
 </ripple>

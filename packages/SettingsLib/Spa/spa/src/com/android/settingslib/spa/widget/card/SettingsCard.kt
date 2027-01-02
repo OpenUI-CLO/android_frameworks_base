@@ -68,7 +68,7 @@ fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(
-                horizontal = SettingsDimension.itemPaddingEnd,
+                horizontal = 10.dp,
                 vertical = SettingsDimension.itemPaddingAround,
             ),
         content = content,
@@ -106,7 +106,7 @@ internal fun SettingsCardImpl(model: CardModel) {
             Column(
                 modifier = (model.onClick?.let { Modifier.clickable(onClick = it) } ?: Modifier)
                     .padding(
-                        horizontal = SettingsDimension.dialogItemPaddingHorizontal,
+                        horizontal = 16.dp,
                         vertical = SettingsDimension.itemPaddingAround,
                     ),
                 verticalArrangement = Arrangement.spacedBy(SettingsDimension.itemPaddingAround)

@@ -77,4 +77,8 @@
     <color name="settingslib_materialColorSurfaceContainerLowest">@android:color/system_surface_container_lowest_dark</color>
     <color name="settingslib_materialColorSurfaceContainerHigh">@android:color/system_surface_container_high_dark</color>
     <color name="settingslib_materialColorSurfaceContainerHighest">@android:color/system_surface_container_highest_dark</color>
+
+    <!-- OpenUI surfaces: page background and grouped cards -->
+    <color name="settingslib_openui_background">#000000</color>
+    <color name="settingslib_openui_card">@color/settingslib_materialColorSurfaceContainerLow</color>
 </resources>

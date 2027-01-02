@@ -92,7 +92,7 @@ fun Category(
         modifier =
             if (isSpaExpressiveEnabled && displayTitle)
                 Modifier.padding(
-                    horizontal = SettingsDimension.paddingLarge,
+                    horizontal = SettingsDimension.categoryMargin,
                     vertical = SettingsDimension.paddingSmall,
                 )
             else Modifier
@@ -110,7 +110,7 @@ fun Category(
                         else Modifier
                     ),
             verticalArrangement =
-                if (isSpaExpressiveEnabled) Arrangement.spacedBy(SettingsDimension.paddingTiny)
+                if (isSpaExpressiveEnabled) Arrangement.spacedBy(SettingsDimension.categoryDivider)
                 else Arrangement.Top,
             content = { CompositionLocalProvider(LocalIsInCategory provides true) { content() } },
         )
@@ -155,7 +155,7 @@ fun LazyCategory(
     ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(SettingsDimension.paddingTiny),
+            verticalArrangement = Arrangement.spacedBy(SettingsDimension.categoryDivider),
             state = state,
         ) {
             item { CompositionLocalProvider(LocalIsInCategory provides true) { header() } }

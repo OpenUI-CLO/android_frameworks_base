@@ -16,5 +16,12 @@
   -->
 
 <resources>
-    <dimen name="settingslib_preference_corner_radius">20dp</dimen>
+    <dimen name="settingslib_preference_corner_radius">26dp</dimen>
+    <!-- Space below a group of preferences -->
+    <dimen name="settingslib_preference_group_spacing">20dp</dimen>
+    <!-- Inset of the line between two preferences of a group -->
+    <dimen name="settingslib_preference_divider_inset">26dp</dimen>
+    <!-- Space between a card and the edge of the screen -->
+    <dimen name="settingslib_preference_card_margin">10dp</dimen>
+    <dimen name="settingslib_preference_min_height">52dp</dimen>
 </resources>
