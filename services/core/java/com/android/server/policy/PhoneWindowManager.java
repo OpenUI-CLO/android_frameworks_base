@@ -1630,14 +1630,22 @@ public class PhoneWindowManager implements WindowManagerPolicy {
         }
     }
 
+    /** Whether the current user has a default digital assistant app. */
+    @VisibleForTesting
+    boolean hasDefaultAssistant() {
+        return !TextUtils.isEmpty(Settings.Secure.getStringForUser(
+                mContext.getContentResolver(), Settings.Secure.ASSISTANT, mCurrentUserId));
+    }
+
     private int getResolvedLongPressOnPowerBehavior() {
         if (FactoryTest.isLongPressOnPowerOffEnabled()) {
             return LONG_PRESS_POWER_SHUT_OFF_NO_CONFIRM;
         }
 
-        // If the config indicates the assistant behavior but the device isn't yet provisioned, show
-        // global actions instead.
-        if (mLongPressOnPowerBehavior == LONG_PRESS_POWER_ASSISTANT && !isDeviceProvisioned()) {
+        // If the config indicates the assistant behavior but the device isn't yet provisioned, or
+        // there is no default assistant to launch, show global actions instead.
+        if (mLongPressOnPowerBehavior == LONG_PRESS_POWER_ASSISTANT
+                && (!isDeviceProvisioned() || !hasDefaultAssistant())) {
             return LONG_PRESS_POWER_GLOBAL_ACTIONS;
         }
 

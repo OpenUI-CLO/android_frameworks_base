@@ -538,9 +538,14 @@ class TestPhoneWindowManager {
                 break;
             case LONG_PRESS_POWER_ASSISTANT:
                 setupAssistForLaunch();
+                overrideHasDefaultAssistant(true);
                 mPhoneWindowManager.mLongPressOnPowerAssistantTimeoutMs = 500;
                 break;
         }
+    }
+
+    void overrideHasDefaultAssistant(boolean hasAssistant) {
+        doReturn(hasAssistant).when(mPhoneWindowManager).hasDefaultAssistant();
     }
 
     void overrideLongPressPowerForSyntheticEvent(final int behavior,

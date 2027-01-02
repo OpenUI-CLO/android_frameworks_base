@@ -153,6 +153,17 @@ public class PowerKeyGestureTests extends ShortcutKeyTestBase {
     }
 
     /**
+     * Power long press shows global actions if there is no default assistant to launch.
+     */
+    @Test
+    public void testPowerLongPress_noDefaultAssistant_showsGlobalActions() {
+        mPhoneWindowManager.overrideLongPressOnPower(LONG_PRESS_POWER_ASSISTANT);
+        mPhoneWindowManager.overrideHasDefaultAssistant(false);
+        sendKey(KEYCODE_POWER, SingleKeyGestureDetector.sDefaultLongPressTimeout);
+        mPhoneWindowManager.assertShowGlobalActionsCalled();
+    }
+
+    /**
      * Ignore power press if combination key already triggered.
      */
     @Test
